@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedição Coragem · Psicoeducação em ansiedade</title>
+<link rel="stylesheet" href="assets/fontes/fontes.css">
+<link rel="stylesheet" href="motor-sessao.css">
+<script src="assets/marca.js"></script>
+<script src="assets/personagens.js"></script>
+<script src="assets/emoji.js"></script>
+<style>
+  /* Cores deste jogo: praia, mar e sol */
+  :root{--fundo1:#fff6e5;--fundo2:#dff4f1;--mancha1:#ffd66b;--mancha2:#8fe3d4;--mancha3:#ffb4a2;
+        --primaria:#ff7a59;--primaria-esc:#d9553a;--secundaria:#1fa5a0;--destaque:#ffc23d}
+</style>
+</head>
+<body>
+<script>
+/* ---------- Cena da capa: mar, ilhas e sol (desenho em SVG) ---------- */
+(function () {
+  const onda = (y, amp) => { let d = `M0 ${y}`; for (let x = 0; x < 2400; x += 400) d += ` q100 ${-amp} 200 0 q100 ${amp} 200 0`; return d + " L2400 900 L0 900 Z"; };
+  const nuvem = (x, y, e, c = "") => `<g class="nuvem-c ${c}"><g transform="translate(${x} ${y}) scale(${e})" fill="#fff" opacity=".92">
+    <ellipse rx="95" ry="38"/><ellipse cx="-55" cy="10" rx="60" ry="30"/><ellipse cx="60" cy="10" rx="65" ry="28"/><ellipse cx="5" cy="-26" rx="58" ry="40"/></g></g>`;
+  const ave = (x, y, t, c = "") => `<path class="ave ${c}" d="M${x} ${y} q${t} ${-t} ${2 * t} 0 q${t} ${-t} ${2 * t} 0" stroke="#8a6f7f" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const coqueiro = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})"><g class="balanca">
+    <path d="M0 0 C4 -40 -6 -80 8 -118" stroke="#9a6a3f" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M8 -118 C-20 -140 -60 -130 -78 -104 C-50 -118 -24 -116 8 -112 Z" fill="#3e9a55"/>
+    <path d="M8 -118 C36 -146 76 -134 92 -104 C64 -120 38 -118 8 -112 Z" fill="#4fb062"/>
+    <path d="M8 -118 C-6 -150 -40 -164 -66 -150 C-36 -146 -14 -136 6 -116 Z" fill="#5cc06d"/>
+    <path d="M8 -118 C22 -152 56 -166 80 -150 C50 -146 28 -136 10 -116 Z" fill="#3e9a55"/>
+    <circle cx="2" cy="-112" r="7" fill="#7a4b2e"/><circle cx="14" cy="-110" r="7" fill="#7a4b2e"/></g></g>`;
+  const concha = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0 0 C-22 -4 -26 -34 0 -40 C26 -34 22 -4 0 0 Z" fill="#ffb4a2"/>
+    <path d="M0 -2 L0 -36 M-8 -4 L-12 -32 M8 -4 L12 -32" stroke="#e8836d" stroke-width="2.5" stroke-linecap="round"/></g>`;
+  const estrelaMar = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e}) rotate(-12)"><path d="M0 -24 L7 -8 L24 -6 L11 5 L15 22 L0 13 L-15 22 L-11 5 L-24 -6 L-7 -8 Z" fill="#ff9a5a" stroke="#f07a3a" stroke-width="3" stroke-linejoin="round"/></g>`;
+  window.CENA_CAPA = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="ceuA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc58c"/><stop offset=".5" stop-color="#ffe0b3"/><stop offset="1" stop-color="#fff3dc"/></linearGradient>
+      <radialGradient id="haloA"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="marA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93e2d8"/><stop offset="1" stop-color="#1c9d98"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#ceuA)"/>
+    <circle class="brilho" cx="1250" cy="300" r="270" fill="url(#haloA)"/>
+    <circle cx="1250" cy="300" r="118" fill="#ffcb47"/>
+    ${nuvem(260, 150, 1)}${nuvem(820, 95, .75, "n2")}${nuvem(1450, 200, .6)}
+    ${ave(330, 230, 18)}${ave(420, 280, 13, "a2")}${ave(980, 210, 15, "a2")}
+    <path d="M40 610 C150 460 380 460 500 610 Z" fill="#78c487"/>
+    <path d="M330 610 C390 540 500 540 560 610 Z" fill="#9ad49a"/>
+    <path d="M1240 610 C1300 520 1450 520 1540 610 Z" fill="#8fcf96"/>
+    ${coqueiro(240, 590, 1.25)}${coqueiro(1385, 600, .7)}
+    <rect y="595" width="1600" height="305" fill="url(#marA)"/>
+    <path class="onda lenta" d="${onda(605, 12)}" fill="#b4efe6" opacity=".85"/>
+    <path class="onda" d="${onda(670, 20)}" fill="#62cdc3"/>
+    <path class="onda rapida" d="${onda(760, 24)}" fill="#33b4aa"/>
+    <path d="M0 900 L0 852 Q400 800 800 846 T1600 836 L1600 900Z" fill="#ffe2a6"/>
+    ${concha(1430, 885, 1.1)}${estrelaMar(130, 868, 1.2)}
+  </svg>`;
+})();
+
+/* =====================================================================
+   CONTEÚDO DO JOGO (edite aqui os textos, situações e notas)
+   Os tipos de tela estão explicados no começo de motor-sessao.js.
+   "nota" é o texto que só a psicóloga vê na janela de notas.
+   Cada parte é uma sessão de 50 minutos.
+   ===================================================================== */
+window.JOGO = {
+  id: "ansiedade-expedicao-coragem",
+  nome: "Expedição Coragem",
+  emoji: "🧭",
+  guia: window.PERSONAGENS.luma,
+  slogan: "Uma viagem com a Luma para entender a ansiedade",
+  cena: window.CENA_CAPA,
+  confete: ["⭐", "🐚", "🌊", "✨", "🧭"],
+  descricao: "Psicoeducação em <b>ansiedade</b> para pré-adolescentes a partir de 10 anos, em duas sessões online de 50 minutos. Na <b>Parte 1</b> o paciente conta o que já sabe e entende como o alarme do corpo funciona. Na <b>Parte 2</b> ele descobre em que momentos da vida real o alarme toca e treina as ferramentas.",
+  ilhas: [
+    { nome: "Ilha do Que Eu Já Sei", emo: "🏝️" },
+    { nome: "Ilha do Alarme", emo: "🔔" },
+    { nome: "Ilha da Vida Real", emo: "🌋" },
+    { nome: "Ilha das Ferramentas", emo: "🧰" },
+  ],
+  partes: [
+  /* =================================================================
+     PARTE 1 · ENTENDER (ilhas 1 e 2)
+     ================================================================= */
+  {
+    nome: "Parte 1 · Entender", emo: "🔔", sub: "Ilhas 1 e 2: o que eu já sei e o alarme do corpo",
+    fases: [
+      { nome: "Abertura", min: 5, emo: "👋" },
+      { nome: "Ilha do Que Eu Já Sei", min: 15, emo: "🏝️", numero: 1 },
+      { nome: "Ilha do Alarme", min: 22, emo: "🔔", numero: 2 },
+      { nome: "Fechamento", min: 8, emo: "🏁" },
+    ],
+    telas: [
+      /* ---------- ABERTURA (5 min) ---------- */
+      { fase: 0, tipo: "capa", titulo: "Expedição Coragem", sub: "Parte 1 · Entendendo o alarme",
+        nota: "Acolhimento. Pergunte como foi a semana e se o paciente gosta de aventuras, viagens ou jogos de exploração." },
+      { fase: 0, tipo: "fala", titulo: "Oi! Eu sou a Luma 🌊", texto: "Nossa expedição tem <b>4 ilhas</b>. Hoje vamos visitar as <b>2 primeiras</b> e, no próximo encontro, as outras 2. Cada resposta vale uma ⭐ e não existe resposta errada!",
+        nota: "Combine as regras: ele fala em voz alta e você marca na tela. Reforce que não há respostas certas ou erradas sobre o que ele sente." },
+      { fase: 1, tipo: "mapa", agora: 1,
+        nota: "Mostre o mapa e leia o nome das 4 ilhas. Pergunte qual ele acha que vai ser a mais difícil." },
+
+      /* ---------- FASE 1 · O QUE EU JÁ SEI (15 min) ---------- */
+      { fase: 1, tipo: "nuvem", titulo: "💭 Chuva de ideias", pergunta: "Quando você ouve a palavra <b>ANSIEDADE</b>, o que vem na sua cabeça?",
+        nota: "Digite cada palavra ou frase dita e aperte Enter. Clique numa palavra para apagar. Se ele travar, ofereça: “pode ser uma cor, um bicho, uma sensação…”." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "🤔 A ansiedade parece…", situacao: "Se a ansiedade fosse uma coisa, ela seria mais parecida com o quê?",
+        retorno: "Boa! Guarde essa imagem, vamos descobrir mais sobre ela. 🔍",
+        opcoes: [ { texto: "👹 Um monstro que aparece do nada" }, { texto: "🚨 Um alarme que dispara" }, { texto: "🌪️ Uma tempestade dentro de mim" }, { texto: "🤷 Não sei explicar ainda" } ],
+        nota: "Não há resposta certa. Explore: “Por que você escolheu essa?”. A metáfora do alarme vai ser usada na próxima ilha." },
+      { fase: 1, tipo: "nuvem", titulo: "👫 Quem sente ansiedade?", pergunta: "Você conhece alguém que fica ansioso às vezes? Em que situações?",
+        nota: "Objetivo: normalizar. Ajude a perceber que adultos, atletas e youtubers também sentem. Pode citar um exemplo seu, se fizer sentido." },
+      { fase: 1, tipo: "nuvem", titulo: "📖 Conte uma história", pergunta: "Lembra de uma vez em que você ficou <b>muito nervoso(a)</b>? O que estava acontecendo?",
+        nota: "Momento “conte um exemplo seu”. Anote palavras-chave da história. Ela pode ser usada na corrente do alarme, na próxima ilha." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "🌦️ Quando fico nervoso(a)…", situacao: "Quando estou nervoso(a), eu costumo ficar mais…",
+        retorno: "Cada pessoa reage de um jeito, e tudo bem! 💛",
+        opcoes: [ { texto: "😶 Quieto(a), sem falar nada" }, { texto: "😤 Irritado(a) e impaciente" }, { texto: "😢 Com vontade de chorar" }, { texto: "🏃 Agitado(a), sem conseguir parar" } ],
+        nota: "Ajuda a reconhecer a própria forma de expressar a ansiedade. Valide qualquer resposta." },
+      { fase: 1, tipo: "termometro", titulo: "🌡️ Como está hoje?", texto: "De 0 a 10, quanto a ansiedade aparece na sua vida <b>nos últimos dias</b>?",
+        retornos: { baixo: "Que bom! Mesmo assim vale conhecer o alarme.", medio: "Às vezes ela aparece bastante. Vamos entender por quê!", alto: "Ela anda forte. Que bom que você está aqui, vamos descobrir juntos." },
+        nota: "Linha de base para comparar nas próximas sessões. Tecle o número dito (T = 10)." },
+      { fase: 1, tipo: "insignia", emo: "🏝️", nome: "Insígnia do Explorador", texto: "Você mostrou o que já sabe. Bora para a próxima ilha!",
+        nota: "Ideal estar por volta dos 20 minutos de sessão." },
+
+      /* ---------- FASE 2 · O ALARME (22 min) ---------- */
+      { fase: 2, tipo: "mapa", agora: 2, nota: "Próxima parada: Ilha do Alarme." },
+      { fase: 2, tipo: "fala", titulo: "Todo mundo tem um alarme 🔔", texto: "Dentro da gente existe um <b>alarme</b>. Ele serve para nos <b>proteger</b>: se um cachorro bravo corre na sua direção, o alarme toca e o corpo fica pronto para agir!",
+        nota: "Explique a função protetora da ansiedade com linguagem simples." },
+      { fase: 2, tipo: "cartoes", titulo: "⚡ O que o alarme faz o corpo fazer?", cartoes: [
+          { emo: "🥊", titulo: "Lutar", texto: "O corpo fica pronto para se defender.", cor: "#ff7a59" },
+          { emo: "🏃", titulo: "Fugir", texto: "As pernas ficam prontas para correr.", cor: "#1fa5a0" },
+          { emo: "🧊", titulo: "Congelar", texto: "O corpo trava, como um bicho que vira estátua.", cor: "#7b8cff" } ],
+        nota: "Revele um por vez. Pergunte qual dos três ele mais faz quando fica nervoso. Muitas crianças se reconhecem no “congelar”." },
+      { fase: 2, tipo: "ilustra", ilustra: "🍞", titulo: "Alarme sem perigo", texto: "Às vezes o alarme toca <b>sem perigo de verdade</b>, como o detector de fumaça que apita porque a torrada queimou um pouquinho. Quando isso acontece muito ou muito forte, chamamos de <b>ansiedade</b>.",
+        nota: "Valide: a ansiedade é real e desconfortável, mas não é perigosa. Pergunte se ele já viu um alarme “exagerado”." },
+      { fase: 2, tipo: "rodada", titulo: "✅ Verdade ou mito?", botoes: ["✅ Verdade", "❌ Mito"], itens: [
+          { texto: "Todo mundo sente ansiedade às vezes.", certo: 0, explica: "Crianças, adultos, atletas… todo mundo tem um alarme." },
+          { texto: "Sentir ansiedade é sinal de fraqueza.", certo: 1, explica: "A ansiedade não tem nada a ver com ser fraco. É o corpo tentando proteger." },
+          { texto: "A ansiedade pode aparecer no corpo, não só na cabeça.", certo: 0, explica: "Coração, barriga, mãos… o alarme mexe com o corpo todo." },
+          { texto: "Só crianças medrosas sentem ansiedade.", certo: 1, explica: "Gente corajosa também sente. Coragem é agir mesmo com medo." },
+          { texto: "Se eu fugir sempre do que me dá medo, a ansiedade vai embora.", certo: 1, explica: "Fugir alivia na hora, mas o alarme aprende que aquilo é perigoso e toca mais forte da próxima vez." },
+          { texto: "Respirar devagar ajuda o corpo a se acalmar.", certo: 0, explica: "A respiração lenta avisa o corpo que não há perigo." },
+          { texto: "A ansiedade é desconfortável, mas não é perigosa.", certo: 0, explica: "Ela incomoda bastante, mas passa, e o corpo volta ao normal." },
+        ],
+        nota: "Leia a frase, ele responde e você tecla 1 (verdade) ou 2 (mito). Avance com →. Use as respostas diferentes como ponto de conversa, sem corrigir de forma dura." },
+      { fase: 2, tipo: "corpo", titulo: "💓 Onde o alarme toca no corpo?", texto: "Quando você fica ansioso, onde você sente? Vamos acender os pontos!",
+        pontos: [
+          { x: 200, y: 70, emo: "🧠", nome: "Cabeça", sintoma: "Pensamentos a mil, tontura, dor de cabeça" },
+          { x: 200, y: 150, emo: "🌬️", nome: "Garganta e respiração", sintoma: "Nó na garganta, falta de ar, respiração curta" },
+          { x: 225, y: 215, emo: "❤️", nome: "Coração", sintoma: "Batendo rápido e forte" },
+          { x: 200, y: 305, emo: "🦋", nome: "Barriga", sintoma: "Frio na barriga, enjoo, vontade de ir ao banheiro" },
+          { x: 75, y: 400, emo: "✋", nome: "Mãos", sintoma: "Suadas, geladas ou tremendo" },
+          { x: 160, y: 200, emo: "💪", nome: "Músculos e ombros", sintoma: "Corpo duro, tenso, ombros pesados" },
+          { x: 164, y: 500, emo: "🦵", nome: "Pernas", sintoma: "Bambas ou inquietas, vontade de sair correndo" },
+        ],
+        nota: "Pergunte ponto por ponto ou deixe ele apontar. Tecle 1 a 7 para acender. Explore: “Qual aparece primeiro? Qual incomoda mais?”." },
+      { fase: 2, tipo: "cartoes", titulo: "🔗 O alarme mexe com 3 lugares", cartoes: [
+          { emo: "💭", titulo: "Pensamentos", texto: "“E se der errado?” “E se eu travar?”", cor: "#7b8cff" },
+          { emo: "💓", titulo: "Corpo", texto: "Coração acelerado, frio na barriga, mão suando.", cor: "#ff7a59" },
+          { emo: "🏃", titulo: "Atitudes", texto: "Fugir, evitar, travar ou pedir para ir embora.", cor: "#1fa5a0" } ],
+        nota: "Revele um cartão por vez (→). Na próxima tela vocês montam a corrente com a história dele." },
+      { fase: 2, tipo: "livre", titulo: "🔗 A minha corrente do alarme", texto: "Vamos usar a sua história e ver os elos da corrente:", icone: "🔗", juntar: " → ",
+        campos: [
+          { rotulo: "📍 O que aconteceu?", exemplo: "Ex.: a professora chamou para ler em voz alta" },
+          { rotulo: "💭 O que eu pensei?", exemplo: "Ex.: vou errar e todo mundo vai rir" },
+          { rotulo: "💓 O que senti no corpo?", exemplo: "Ex.: coração acelerado e mão suando" },
+          { rotulo: "🏃 O que eu fiz?", exemplo: "Ex.: falei que estava passando mal" },
+        ],
+        nota: "Use a história contada na Ilha 1. Digite o que ele disser (Enter passa para o próximo campo). Mostre como um elo puxa o outro." },
+      { fase: 2, tipo: "cartoes", titulo: "📢 Quando o alarme exagera…", texto: "Se ele toca forte demais e toda hora, pode atrapalhar:", cartoes: [
+          { emo: "😴", titulo: "Sono", texto: "Fica difícil dormir ou acordo cansado.", cor: "#7b8cff" },
+          { emo: "📚", titulo: "Escola", texto: "Difícil prestar atenção e lembrar das coisas.", cor: "#ffb020" },
+          { emo: "🙅", titulo: "Diversão", texto: "Deixo de fazer coisas legais por medo.", cor: "#e85d9a" },
+          { emo: "😤", titulo: "Humor", texto: "Fico irritado ou choro mais fácil.", cor: "#1fa5a0" } ],
+        nota: "Pergunte qual desses ele já percebeu em si. Reforce: dá para ensinar o alarme a tocar na hora certa, e é isso que vamos treinar no próximo encontro." },
+      { fase: 2, tipo: "insignia", emo: "🔔", nome: "Insígnia Decifrador do Alarme", texto: "Agora você sabe como o alarme funciona!",
+        nota: "Ideal estar por volta dos 42 minutos de sessão." },
+
+      /* ---------- FECHAMENTO (8 min) ---------- */
+      { fase: 3, tipo: "respiracao", titulo: "🎈 Respiração do Balão", objeto: "🎈", rodadas: 3,
+        etapas: [["Inspire pelo nariz… o balão enche 🌬️", 4, 1.7], ["Segure um pouquinho…", 2, 1.7], ["Solte devagar pela boca… o balão esvazia 💨", 5, .8]],
+        nota: "Uma primeira ferramenta para levar para casa. Respire junto, em voz alta. Pressione → para começar." },
+      { fase: 3, tipo: "ferramentas", chave: "missao", max: 1, titulo: "🎯 Missão da semana", texto: "Escolha <b>uma</b> missão para treinar até o próximo encontro:", itens: [
+          { emo: "🌡️", nome: "Anotar quando o alarme tocar e a nota de 0 a 10", texto: "" },
+          { emo: "🔔", nome: "Perceber onde o alarme toca no meu corpo", texto: "" },
+          { emo: "🎈", nome: "Respirar com o balão 1 vez por dia", texto: "" },
+          { emo: "🗣️", nome: "Contar para alguém de casa como o alarme funciona", texto: "" },
+        ],
+        nota: "A missão “anotar quando o alarme tocar” ajuda muito na Parte 2, porque traz situações reais para a escada da coragem." },
+      { fase: 3, tipo: "final", titulo: "🏆 Decifrador(a) do Alarme", texto: "entendeu como o alarme do corpo funciona!", missao: "missao",
+        nota: "Parabenize e conte que no próximo encontro vêm as ilhas 3 e 4. A sessão foi salva sozinha. Em ⚙️ Preparar sessão dá para copiar ou baixar o resumo." },
+    ],
+  },
+
+  /* =================================================================
+     PARTE 2 · PRATICAR (ilhas 3 e 4)
+     ================================================================= */
+  {
+    nome: "Parte 2 · Praticar", emo: "🧰", sub: "Ilhas 3 e 4: a vida real e as ferramentas",
+    fases: [
+      { nome: "Retomada", min: 7, emo: "🔁" },
+      { nome: "Ilha da Vida Real", min: 20, emo: "🌋", numero: 3 },
+      { nome: "Ilha das Ferramentas", min: 18, emo: "🧰", numero: 4 },
+      { nome: "Fechamento", min: 5, emo: "🏁" },
+    ],
+    telas: [
+      /* ---------- RETOMADA (7 min) ---------- */
+      { fase: 0, tipo: "capa", titulo: "Expedição Coragem", sub: "Parte 2 · Praticando a coragem",
+        nota: "Acolhimento. Pergunte como foi a semana." },
+      { fase: 0, tipo: "fala", titulo: "Que bom te ver de novo! 🌊", texto: "Já passamos por <b>2 ilhas</b>. Hoje vamos para as duas últimas: a <b>Ilha da Vida Real</b> e a <b>Ilha das Ferramentas</b>. Mas antes… você lembra do alarme?",
+        nota: "Retomada rápida. Se a Parte 1 foi há muito tempo, vale relembrar a metáfora do alarme com calma." },
+      { fase: 0, tipo: "escolha", neutra: true, titulo: "🎯 E a missão da semana?", situacao: "Como foi a missão que você levou para casa?",
+        retorno: "Obrigado por contar! O que importa é tentar. 💛",
+        opcoes: [ { texto: "🌟 Fiz quase todos os dias" }, { texto: "👍 Fiz algumas vezes" }, { texto: "🙈 Esqueci" }, { texto: "😓 Foi difícil fazer" } ],
+        nota: "Sem julgamento. Se ele anotou situações em que o alarme tocou, guarde para incluir na escada (Ilha 3)." },
+      { fase: 0, tipo: "rodada", titulo: "🔁 Lembra do alarme?", botoes: ["✅ Verdade", "❌ Mito"], itens: [
+          { texto: "A ansiedade é um alarme que tenta proteger a gente.", certo: 0, explica: "Ele existe para nos proteger do perigo." },
+          { texto: "Quando o alarme toca, o corpo também sente.", certo: 0, explica: "Coração, barriga, mãos… o corpo todo participa." },
+          { texto: "Fugir sempre do medo faz o alarme sumir.", certo: 1, explica: "Fugir alivia na hora, mas o alarme fica mais forte depois." },
+          { texto: "A ansiedade é perigosa.", certo: 1, explica: "Ela é desconfortável, mas não é perigosa, e passa." },
+        ],
+        nota: "Revisão rápida da Parte 1. Tecle 1 (verdade) ou 2 (mito)." },
+
+      /* ---------- FASE 3 · VIDA REAL (20 min) ---------- */
+      { fase: 1, tipo: "mapa", agora: 3, nota: "Próxima parada: Ilha da Vida Real, a fase mais longa (20 min)." },
+      { fase: 1, tipo: "fala", titulo: "Hora do desafio! 🌋", texto: "Vou mostrar situações do dia a dia. Para cada uma, diga de <b>0 a 10</b> quanto o seu alarme toca. Se lembrar de uma situação sua, a gente coloca também!",
+        nota: "Explique o termômetro: 0 = nada, 10 = muito, muito forte." },
+      { fase: 1, tipo: "situacoes", chave: "situacoes", titulo: "🌡️ Quanto o alarme toca?", itens: [
+          { emo: "🎤", texto: "Apresentar um trabalho na frente da turma" },
+          { emo: "📝", texto: "Fazer uma prova importante" },
+          { emo: "🗣️", texto: "Ler em voz alta na aula" },
+          { emo: "👋", texto: "Puxar conversa com alguém que não conheço" },
+          { emo: "❌", texto: "Errar alguma coisa na frente dos outros" },
+          { emo: "⚽", texto: "Jogar ou competir com gente olhando" },
+          { emo: "🏕️", texto: "Dormir fora de casa" },
+          { emo: "🏠", texto: "Ficar longe dos meus pais ou responsáveis" },
+          { emo: "🌙", texto: "Ficar sozinho(a) em casa" },
+          { emo: "📱", texto: "Mandar mensagem e a pessoa demorar a responder" },
+          { emo: "🦷", texto: "Ir ao médico ou ao dentista" },
+          { emo: "👥", texto: "Entrar num grupo ou numa turma nova" },
+        ],
+        nota: "Tecle o número dito (T = 10) e avance com →. Para incluir situações trazidas por ele (inclusive da missão), digite embaixo e aperte Enter. Explore as notas altas: o que pensa, sente e faz nessa hora." },
+      { fase: 1, tipo: "escada", de: "situacoes", titulo: "🧗 Sua escada da coragem", texto: "As situações em ordem: embaixo as mais fáceis, em cima as mais difíceis.",
+        nota: "Esta escada pode virar a hierarquia de exposição das próximas sessões. Pergunte se a ordem faz sentido para ele." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "🏃 E quando o alarme toca forte?", situacao: "O que você <b>costuma fazer</b> quando o alarme toca bem alto?",
+        retorno: "Obrigado por contar! Agora vamos ver o que acontece com cada saída.",
+        opcoes: [ { texto: "🚪 Fujo ou evito a situação" }, { texto: "🧊 Travo e não consigo fazer nada" }, { texto: "🗣️ Peço ajuda para alguém" }, { texto: "💪 Faço mesmo com medo" } ],
+        nota: "Mapeia o comportamento de segurança mais usado. Valide qualquer resposta." },
+      { fase: 1, tipo: "cartoes", titulo: "🌀 A armadilha da fuga", cartoes: [
+          { emo: "😰", titulo: "1. O alarme toca", texto: "Uma situação me deixa muito nervoso(a).", cor: "#ff7a59" },
+          { emo: "🚪", titulo: "2. Eu fujo", texto: "Falto, invento uma desculpa ou saio de perto.", cor: "#ffb020" },
+          { emo: "😌", titulo: "3. Alívio", texto: "Na hora, o alarme para. Ufa!", cor: "#1fa5a0" },
+          { emo: "📢", titulo: "4. Volta mais forte", texto: "O alarme aprende que era perigo e toca MAIS alto na próxima vez.", cor: "#e85d9a" } ],
+        nota: "Explique o reforço negativo de forma simples. Pergunte se ele já caiu nessa armadilha. A saída é enfrentar aos pouquinhos (Ilha 4)." },
+      { fase: 1, tipo: "nuvem", titulo: "🦸 Eu já fui corajoso(a)!", pergunta: "Conte uma vez em que você fez algo <b>mesmo com medo</b>. Como foi?",
+        nota: "Busque evidências de autoeficácia. Reforce: coragem não é não sentir medo, é agir mesmo com ele." },
+      { fase: 1, tipo: "insignia", emo: "🌋", nome: "Insígnia da Vida Real", texto: "Você teve coragem de olhar para o seu alarme!",
+        nota: "Ideal estar por volta dos 27 minutos de sessão." },
+
+      /* ---------- FASE 4 · FERRAMENTAS (18 min) ---------- */
+      { fase: 2, tipo: "mapa", agora: 4, nota: "Última ilha: ferramentas." },
+      { fase: 2, tipo: "respiracao", titulo: "🎈 Respiração do Balão", objeto: "🎈", rodadas: 3,
+        etapas: [["Inspire pelo nariz… o balão enche 🌬️", 4, 1.7], ["Segure um pouquinho…", 2, 1.7], ["Solte devagar pela boca… o balão esvazia 💨", 5, .8]],
+        nota: "Respire junto, em voz alta. Pressione → para começar. Explique: respirar devagar avisa o corpo que não há perigo." },
+      { fase: 2, tipo: "respiracao", titulo: "✊ Apertar e soltar", objeto: "✊", rodadas: 3,
+        etapas: [["Aperte as mãos com bastante força… 💪", 5, 1.35], ["Agora solte tudo de uma vez…", 2, .85], ["Sinta as mãos moles e quentinhas 😌", 5, .85]],
+        nota: "Relaxamento muscular simples. Peça para ele fazer junto e perceber a diferença entre tenso e relaxado. Pode repetir com ombros e pés." },
+      { fase: 2, tipo: "escolha", titulo: "🔍 Detetive do pensamento 1", situacao: "O alarme diz: <b>“E se eu travar na apresentação e todo mundo rir?”</b> Qual pensamento ajuda?",
+        opcoes: [
+          { texto: "Posso ficar nervoso e mesmo assim conseguir.", boa: true, retorno: "Isso! Um pensamento ajudante abaixa o volume do alarme. 🔉" },
+          { texto: "Vou passar vergonha para sempre.", boa: false, retorno: "Esse é o alarme falando alto. Que provas você tem disso?" },
+          { texto: "Melhor faltar no dia.", boa: false, retorno: "Fugir alivia na hora, mas o alarme fica mais forte depois." } ],
+        nota: "Ensine a pergunta de detetive: “Que provas eu tenho? O que eu diria para um amigo?”" },
+      { fase: 2, tipo: "escolha", titulo: "🔍 Detetive do pensamento 2", situacao: "O alarme diz: <b>“Se eu dormir na casa da minha amiga, vai acontecer algo ruim com meus pais.”</b> Qual pensamento ajuda?",
+        opcoes: [
+          { texto: "Vou ficar acordado(a) a noite toda olhando o celular.", boa: false, retorno: "Isso deixa o alarme ligado a noite inteira. Vamos procurar provas?" },
+          { texto: "Meus pais sabem se cuidar, e posso ligar para eles se precisar.", boa: true, retorno: "Ótimo detetive! Essa é uma prova real que acalma. 🔍" },
+          { texto: "Melhor nunca dormir fora de casa.", boa: false, retorno: "Evitar faz o alarme crescer. Que tal um degrau de cada vez?" } ],
+        nota: "Se ele trouxe pensamentos próprios na escada, troque o exemplo por um dele e faça o mesmo exercício em voz alta." },
+      { fase: 2, tipo: "ilustra", ilustra: "🧗", titulo: "Um degrau de cada vez", texto: "Para o alarme aprender que está tudo bem, a gente enfrenta o medo em <b>pequenos passos</b>, começando pelo degrau mais baixo da escada.",
+        nota: "Volte à escada da Ilha 3: qual seria o primeiro degrau possível nesta semana?" },
+      { fase: 2, tipo: "livre", titulo: "🧗 Meu primeiro degrau", texto: "Vamos planejar o primeiro passo:", icone: "🧗", juntar: " · ",
+        campos: [
+          { rotulo: "📌 Qual degrau vou subir?", exemplo: "Ex.: levantar a mão uma vez na aula" },
+          { rotulo: "📅 Quando?", exemplo: "Ex.: na aula de terça-feira" },
+          { rotulo: "🤝 Quem pode me ajudar?", exemplo: "Ex.: minha mãe e a professora" },
+          { rotulo: "💬 Minha frase de coragem", exemplo: "Ex.: Eu consigo, mesmo com medo!" },
+        ],
+        nota: "O degrau deve ser pequeno e possível (nota baixa ou média na escada). Combine o plano com o responsável, se fizer sentido." },
+      { fase: 2, tipo: "ferramentas", chave: "ferramentas", max: 3, titulo: "🧰 Sua caixa de ferramentas", texto: "Escolha até <b>3 ferramentas</b> para levar com você:", itens: [
+          { emo: "🎈", nome: "Respiração do balão", texto: "Encher e esvaziar devagar" },
+          { emo: "✊", nome: "Apertar e soltar", texto: "Apertar as mãos e soltar" },
+          { emo: "🔍", nome: "Detetive do pensamento", texto: "Procurar provas e trocar o pensamento" },
+          { emo: "🧗", nome: "Pequenos passos", texto: "Enfrentar um degrau de cada vez" },
+          { emo: "🗣️", nome: "Falar com alguém", texto: "Contar para quem eu confio" },
+          { emo: "📝", nome: "Escrever", texto: "Colocar no papel o que estou sentindo" },
+          { emo: "🧸", nome: "Lugar seguro", texto: "Imaginar um lugar calmo e gostoso" },
+          { emo: "🎧", nome: "Música calma", texto: "Ouvir algo que me acalma" },
+        ],
+        nota: "Tecle 1 a 8 para marcar as escolhas dele (máximo 3). Elas aparecem no certificado." },
+      { fase: 2, tipo: "insignia", emo: "🧰", nome: "Insígnia das Ferramentas", texto: "Sua caixa de ferramentas está pronta!",
+        nota: "Ideal estar por volta dos 45 minutos de sessão." },
+
+      /* ---------- FECHAMENTO (5 min) ---------- */
+      { fase: 3, tipo: "ferramentas", chave: "missao", max: 1, titulo: "🎯 Missão da semana", texto: "Escolha <b>uma</b> missão para treinar até o próximo encontro:", itens: [
+          { emo: "🧗", nome: "Subir o primeiro degrau da escada", texto: "" },
+          { emo: "🧰", nome: "Usar uma ferramenta quando o alarme tocar", texto: "" },
+          { emo: "🎈", nome: "Respirar com o balão 1 vez por dia", texto: "" },
+          { emo: "💬", nome: "Repetir minha frase de coragem antes de um desafio", texto: "" },
+        ],
+        nota: "Combine quando e onde a missão vai acontecer. Ela aparece no certificado e no resumo." },
+      { fase: 3, tipo: "final", titulo: "🏆 Explorador(a) da Coragem", texto: "atravessou as 4 ilhas e conheceu o próprio alarme!", ferramentas: "ferramentas", missao: "missao",
+        nota: "Parabenize pela expedição completa. A sessão foi salva sozinha. Em ⚙️ Preparar sessão dá para copiar ou baixar o resumo." },
+    ],
+  },
+  ],
+};
+</script>
+<script src="motor-sessao.js"></script>
+</body>
+</html>

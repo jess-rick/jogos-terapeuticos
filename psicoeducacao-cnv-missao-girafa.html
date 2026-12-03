@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão Girafa · Psicoeducação em Comunicação Não Violenta</title>
+<link rel="stylesheet" href="assets/fontes/fontes.css">
+<link rel="stylesheet" href="motor-sessao.css">
+<script src="assets/marca.js"></script>
+<script src="assets/personagens.js"></script>
+<script src="assets/emoji.js"></script>
+<style>
+  /* Cores deste jogo: savana, folhas e pôr do sol */
+  :root{--fundo1:#fff8e1;--fundo2:#e9f7dc;--mancha1:#ffcf5a;--mancha2:#a5e3a0;--mancha3:#ffb37a;
+        --primaria:#f08a24;--primaria-esc:#c2620e;--secundaria:#3aa364;--destaque:#ffc23d}
+</style>
+</head>
+<body>
+<script>
+/* ---------- Cena da capa: savana ao pôr do sol (desenho em SVG) ---------- */
+(function () {
+  const nuvem = (x, y, e, c = "") => `<g class="nuvem-c ${c}"><g transform="translate(${x} ${y}) scale(${e})" fill="#fff5e6" opacity=".9">
+    <ellipse rx="95" ry="34"/><ellipse cx="-55" cy="8" rx="60" ry="26"/><ellipse cx="60" cy="8" rx="65" ry="24"/><ellipse cx="5" cy="-22" rx="58" ry="34"/></g></g>`;
+  const ave = (x, y, t, c = "") => `<path class="ave ${c}" d="M${x} ${y} q${t} ${-t} ${2 * t} 0 q${t} ${-t} ${2 * t} 0" stroke="#7a4b5a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const acacia = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})"><g class="balanca">
+    <path d="M0 0 L4 -130 M2 -95 L-50 -175 M4 -120 L50 -185" stroke="#7a4b2e" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-70" cy="-185" rx="95" ry="26" fill="#4f8f3e"/><ellipse cx="45" cy="-198" rx="120" ry="30" fill="#5fa448"/>
+    <ellipse cx="-10" cy="-218" rx="95" ry="26" fill="#74b85a"/><ellipse cx="80" cy="-178" rx="60" ry="18" fill="#4f8f3e"/></g></g>`;
+  const flor = (x, y, e, cor = "#fff") => `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0 0 L0 30" stroke="#5a9a46" stroke-width="4"/>
+    ${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="${cor}" transform="rotate(${a})"/>`).join("")}<circle r="6.5" fill="#ffb020"/></g>`;
+  window.CENA_CAPA = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="ceuG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa77a"/><stop offset=".45" stop-color="#ffd096"/><stop offset="1" stop-color="#fff0c6"/></linearGradient>
+      <radialGradient id="haloG"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#ffc85a" stop-opacity=".75"/><stop offset="1" stop-color="#ffc85a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#ceuG)"/>
+    <circle class="brilho" cx="380" cy="470" r="300" fill="url(#haloG)"/>
+    <circle cx="380" cy="470" r="150" fill="#ffc444"/>
+    ${nuvem(1200, 140, 1)}${nuvem(620, 100, .7, "n2")}${nuvem(160, 210, .55)}
+    ${ave(1050, 250, 18)}${ave(1140, 300, 13, "a2")}${ave(700, 220, 15, "a2")}
+    <path d="M0 575 C220 515 430 535 640 570 S1120 505 1600 560 L1600 900 L0 900 Z" fill="#f0bd78"/>
+    ${acacia(1080, 600, .55)}
+    <path d="M0 655 C300 600 620 630 920 660 S1400 610 1600 640 L1600 900 L0 900 Z" fill="#c9d98b"/>
+    ${acacia(190, 700, .85)}${acacia(1360, 720, 1.25)}
+    <path d="M0 790 C320 745 700 770 1000 790 S1400 760 1600 780 L1600 900 L0 900 Z" fill="#94c768"/>
+    ${flor(110, 850, 1.3)}${flor(170, 872, 1, "#ffd6e0")}${flor(580, 858, 1.1)}${flor(1470, 852, 1.3, "#ffd6e0")}${flor(1530, 875, 1)}
+  </svg>`;
+})();
+
+/* =====================================================================
+   CONTEÚDO DO JOGO (edite aqui os textos, situações e notas)
+   Os tipos de tela estão explicados no começo de motor-sessao.js.
+   "nota" é o texto que só a psicóloga vê na janela de notas.
+   Cada parte é uma sessão de 50 minutos.
+   Base: Comunicação Não Violenta de Marshall Rosenberg
+   (observação, sentimento, necessidade e pedido; linguagem Girafa x Chacal).
+   ===================================================================== */
+const CH = window.PERSONAGENS.chacal;
+window.JOGO = {
+  id: "cnv-missao-girafa",
+  nome: "Missão Girafa",
+  emoji: "🦒",
+  guia: window.PERSONAGENS.gigi,
+  slogan: "Aprendendo com a Gigi a falar com o coração",
+  cena: window.CENA_CAPA,
+  confete: ["💚", "🦒", "⭐", "🌿", "✨"],
+  descricao: "Psicoeducação em <b>Comunicação Não Violenta</b> para pré-adolescentes a partir de 10 anos, em duas sessões online de 50 minutos. Na <b>Parte 1</b> o paciente observa como se comunica e aprende a diferença entre a fala do Chacal e a da Girafa, com os 4 passos. Na <b>Parte 2</b> ele monta frases de girafa em situações reais e leva o kit da girafa para casa.",
+  ilhas: [
+    { nome: "Como Eu Me Comunico", emo: "💬" },
+    { nome: "Chacal e Girafa", emo: "" + CH + "" },
+    { nome: "Desafio da Vida Real", emo: "🌉" },
+    { nome: "O Que Eu Posso Fazer", emo: "🧰" },
+  ],
+  partes: [
+  /* =================================================================
+     PARTE 1 · ENTENDER (fases 1 e 2)
+     ================================================================= */
+  {
+    nome: "Parte 1 · Entender", emo: "" + CH + "", sub: "Fases 1 e 2: como eu falo e a diferença entre Chacal e Girafa",
+    fases: [
+      { nome: "Abertura", min: 5, emo: "👋" },
+      { nome: "Como Eu Me Comunico", min: 15, emo: "💬", numero: 1 },
+      { nome: "Chacal e Girafa", min: 22, emo: "" + CH + "", numero: 2 },
+      { nome: "Fechamento", min: 8, emo: "🏁" },
+    ],
+    telas: [
+      /* ---------- ABERTURA (5 min) ---------- */
+      { fase: 0, tipo: "capa", titulo: "Missão Girafa", sub: "Parte 1 · Chacal e Girafa",
+        nota: "Acolhimento. Pergunte como foi a semana e se aconteceu alguma briga ou discussão (sem aprofundar ainda)." },
+      { fase: 0, tipo: "fala", titulo: "Oi! Eu sou a Gigi 💚", texto: "Sabia que a girafa é o animal terrestre com o <b>maior coração</b>? Nesta missão você vai virar um <b>tradutor de girafa</b>. Hoje fazemos as <b>2 primeiras fases</b> e, no próximo encontro, as outras 2!",
+        nota: "Explique as regras: cada resposta vale uma ⭐ e cada fase dá uma insígnia. Não existe resposta errada sobre o que ele sente." },
+      { fase: 1, tipo: "mapa", agora: 1, nota: "Mostre o caminho das 4 fases." },
+
+      /* ---------- FASE 1 · COMO EU ME COMUNICO (15 min) ---------- */
+      { fase: 1, tipo: "nuvem", titulo: "💥 Quando alguém me irrita…", pergunta: "Quando alguém te deixa com <b>raiva</b>, o que você costuma <b>falar ou fazer</b>?",
+        nota: "Digite o que ele disser e aperte Enter (clique numa palavra para apagar). Sem julgamento: o objetivo é ele se observar." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "💬 Meu jeito de reagir", situacao: "Quando eu fico chateado(a), eu geralmente…",
+        retorno: "Obrigado por contar! Todo mundo tem um jeito. Vamos descobrir outros. 🦒",
+        opcoes: [ { texto: "💥 Explodo: grito, xingo ou bato a porta" }, { texto: "🤐 Guardo tudo e fico quieto(a)" }, { texto: "🚪 Saio de perto e evito a pessoa" }, { texto: "🗣️ Falo o que estou sentindo" } ],
+        nota: "Mapeia o padrão: agressivo, passivo, evitativo ou assertivo. Valide qualquer resposta." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "👥 Com quem é mais difícil?", situacao: "Com quem é mais difícil conversar quando estou bravo(a)?",
+        retorno: "Isso ajuda a gente a escolher os desafios certos. 👍",
+        opcoes: [ { texto: "👧 Irmãos ou primos" }, { texto: "👨‍👩‍👧 Pais ou responsáveis" }, { texto: "🧑‍🤝‍🧑 Amigos e colegas" }, { texto: "🏫 Professores" } ],
+        nota: "Use a resposta para escolher em quais desafios da Parte 2 vale insistir mais. Pergunte um exemplo recente." },
+      { fase: 1, tipo: "nuvem", titulo: "💔 Palavras que machucam", pergunta: "Qual frase já te deixou <b>triste ou com raiva</b> quando alguém falou para você?",
+        nota: "Ajuda a sentir na pele o efeito das palavras. Pergunte como ele se sentiu quando ouviu." },
+      { fase: 1, tipo: "nuvem", titulo: "💚 Palavras que fazem bem", pergunta: "E qual frase já te deixou <b>feliz</b> ou te ajudou num momento difícil?",
+        nota: "Contraste com a tela anterior. Pergunte o que essas frases têm de diferente das que machucam." },
+      { fase: 1, tipo: "termometro", titulo: "🌡️ Termômetro das brigas", texto: "De 0 a 10, quanto as <b>brigas e discussões</b> aparecem na sua semana?",
+        legenda: ["😌 Quase nunca", "😐 Às vezes", "😣 Toda hora"],
+        retornos: { baixo: "Que bom! Mesmo assim, a Girafa tem truques legais.", medio: "Às vezes rola briga. A Girafa pode ajudar!", alto: "As brigas estão frequentes. Vamos treinar juntos um jeito novo de falar." },
+        nota: "Linha de base para comparar nas próximas sessões." },
+      { fase: 1, tipo: "insignia", emo: "💬", nome: "Insígnia do Observador", texto: "Você olhou para o seu jeito de falar. Isso é coragem!",
+        nota: "Ideal estar por volta dos 20 minutos de sessão." },
+
+      /* ---------- FASE 2 · CHACAL E GIRAFA (22 min) ---------- */
+      { fase: 2, tipo: "mapa", agora: 2, nota: "Próxima parada: Chacal e Girafa." },
+      { fase: 2, tipo: "cartoes", titulo: "" + CH + " Chacal ou 🦒 Girafa?", texto: "Existem dois jeitos de falar:", cartoes: [
+          { emo: window.PERSONAGENS.chacal, titulo: "Chacal", texto: "Fala julgando, acusando e xingando. Quer ganhar a briga, mas machuca a relação.", cor: "#e2553f" },
+          { emo: window.PERSONAGENS.gigi, titulo: "Girafa", texto: "Tem o coração grande. Fala o que sente e o que precisa, sem atacar ninguém.", cor: "#3aa364" } ],
+        nota: "Explique que todo mundo tem um chacal e uma girafa dentro de si. O chacal aparece quando estamos com raiva ou magoados. Não é para ter vergonha dele." },
+      { fase: 2, tipo: "rodada", titulo: "👂 Quem está falando?", botoes: ["" + CH + " Chacal", "🦒 Girafa"], itens: [
+          { texto: "“Você é muito chato!”", certo: 0, explica: "Isso é um rótulo. Rótulos fazem a pessoa se defender." },
+          { texto: "“Fiquei triste quando você não me chamou para jogar.”", certo: 1, explica: "Fala o que aconteceu e o que sentiu, sem atacar." },
+          { texto: "“Ninguém liga pra mim nessa casa!”", certo: 0, explica: "“Ninguém” e “nunca” são exageros do chacal." },
+          { texto: "“Preciso de silêncio para estudar. Você pode baixar o som?”", certo: 1, explica: "Fala a necessidade e faz um pedido claro." },
+          { texto: "“Lá vem você de novo com isso…”", certo: 0, explica: "A ironia também é jeito de chacal." },
+          { texto: "“Eu não gostei da piada. Pode parar, por favor?”", certo: 1, explica: "Diz o que incomodou e pede de forma clara." },
+          { texto: "“Você só pensa em você!”", certo: 0, explica: "Acusar faz a conversa virar briga." },
+        ],
+        nota: "Leia a frase com a entonação. Tecle 1 (chacal) ou 2 (girafa) e avance com →. Pergunte: “Como você se sentiria ouvindo isso?”" },
+      { fase: 2, tipo: "cartoes", titulo: "🦒 Os 4 passos da Girafa", cartoes: [
+          { emo: "👀", titulo: "1. Observação", texto: "O que aconteceu, do jeito que uma câmera filmaria.", cor: "#7b8cff" },
+          { emo: "💛", titulo: "2. Sentimento", texto: "O que eu sinto: triste, com raiva, frustrado…", cor: "#ffb020" },
+          { emo: "🌱", titulo: "3. Necessidade", texto: "Do que eu preciso: respeito, ajuda, ser ouvido…", cor: "#3aa364" },
+          { emo: "🙏", titulo: "4. Pedido", texto: "O que eu peço, de um jeito claro e possível.", cor: "#e85d9a" } ],
+        nota: "Revele um passo por vez e dê um exemplo inteiro no final: “Quando você pegou meu fone sem pedir (O), fiquei chateado (S), porque preciso que cuidem das minhas coisas (N). Você pode me pedir antes? (P)”" },
+      { fase: 2, tipo: "rodada", titulo: "🎥 Câmera ou opinião?", botoes: ["🎥 Câmera", "💬 Opinião"], itens: [
+          { texto: "“Você pegou meu fone sem pedir.”", certo: 0, explica: "Uma câmera filmaria isso. É uma observação." },
+          { texto: "“Você é egoísta.”", certo: 1, explica: "Uma câmera não filma “egoísta”. É um julgamento." },
+          { texto: "“Você chegou 20 minutos depois do combinado.”", certo: 0, explica: "É um fato que dá para ver e medir." },
+          { texto: "“Você sempre me atrapalha.”", certo: 1, explica: "“Sempre” é opinião, e a pessoa logo vai se defender." },
+          { texto: "“Você riu quando eu caí.”", certo: 0, explica: "Aconteceu de verdade, dá para filmar." },
+          { texto: "“Você não respondeu minha mensagem hoje.”", certo: 0, explica: "Isso aconteceu de verdade. É observação." },
+        ],
+        nota: "O passo mais difícil da CNV é separar observação de julgamento. Tecle 1 (câmera) ou 2 (opinião)." },
+      { fase: 2, tipo: "rodada", titulo: "💛 Sentimento ou acusação?", botoes: ["💛 Sentimento", "👉 Acusação"], itens: [
+          { texto: "“Eu fiquei triste.”", certo: 0, explica: "Fala do que acontece dentro de mim." },
+          { texto: "“Você me irritou.”", certo: 1, explica: "Coloca a culpa no outro. Que tal: “Eu fiquei irritado(a)”?" },
+          { texto: "“Estou com medo.”", certo: 0, explica: "Nomeia o sentimento com clareza." },
+          { texto: "“Você me deixou louco!”", certo: 1, explica: "Acusa o outro. O sentimento por trás pode ser raiva ou frustração." },
+          { texto: "“Eu me sinto frustrado(a).”", certo: 0, explica: "Isso é um sentimento de verdade." },
+        ],
+        nota: "Ajuda a assumir o próprio sentimento em vez de culpar o outro. Tecle 1 (sentimento) ou 2 (acusação)." },
+      { fase: 2, tipo: "ferramentas", chave: "sentimentos", max: 4, titulo: "🎨 Roda dos sentimentos", texto: "Quais sentimentos você sentiu <b>nesta semana</b>? Escolha até 4.", itens: [
+          { emo: "😠", nome: "Raiva", texto: "" }, { emo: "😢", nome: "Tristeza", texto: "" }, { emo: "😰", nome: "Medo", texto: "" }, { emo: "😳", nome: "Vergonha", texto: "" },
+          { emo: "😤", nome: "Frustração", texto: "" }, { emo: "😊", nome: "Alegria", texto: "" }, { emo: "😌", nome: "Calma", texto: "" }, { emo: "🤩", nome: "Animação", texto: "" },
+        ],
+        nota: "Tecle 1 a 8. Para cada sentimento escolhido, pergunte quando apareceu. Treina o passo 2 (sentimento)." },
+      { fase: 2, tipo: "insignia", emo: "" + CH + "", nome: "Insígnia Tradutor de Chacal", texto: "Agora você sabe reconhecer o Chacal e a Girafa!",
+        nota: "Ideal estar por volta dos 42 minutos de sessão." },
+
+      /* ---------- FECHAMENTO (8 min) ---------- */
+      { fase: 3, tipo: "respiracao", titulo: "🦒 Pausa da Girafa", objeto: "🦒", rodadas: 3,
+        etapas: [["Inspire pelo nariz… o pescoço da girafa cresce 🌬️", 4, 1.7], ["Segure um pouquinho…", 2, 1.7], ["Solte devagar… agora dá para pensar 💨", 5, .8]],
+        nota: "Explique: quando o chacal quer falar, a pausa dá tempo para a girafa chegar. Pressione → para começar." },
+      { fase: 3, tipo: "ferramentas", chave: "missao", max: 1, titulo: "🎯 Missão da semana", texto: "Escolha <b>uma</b> missão para treinar até o próximo encontro:", itens: [
+          { emo: "" + CH + "", nome: "Perceber quando o chacal aparece e anotar", texto: "" },
+          { emo: "🏷️", nome: "Dar nome a um sentimento por dia", texto: "" },
+          { emo: "👂", nome: "Notar quando alguém fala como girafa", texto: "" },
+          { emo: "⏸️", nome: "Fazer a pausa da girafa antes de responder", texto: "" },
+        ],
+        nota: "As situações em que o chacal apareceu podem virar desafios na Parte 2." },
+      { fase: 3, tipo: "final", titulo: "🏆 Tradutor(a) de Girafa", texto: "aprendeu a diferença entre a fala do Chacal e a da Girafa!", ferramentas: "sentimentos", missao: "missao",
+        nota: "Parabenize e conte que no próximo encontro vêm os desafios. A sessão foi salva sozinha. Em ⚙️ Preparar sessão dá para copiar ou baixar o resumo." },
+    ],
+  },
+
+  /* =================================================================
+     PARTE 2 · PRATICAR (fases 3 e 4)
+     ================================================================= */
+  {
+    nome: "Parte 2 · Praticar", emo: "🌉", sub: "Fases 3 e 4: desafios de frases e o kit da girafa",
+    fases: [
+      { nome: "Retomada", min: 7, emo: "🔁" },
+      { nome: "Desafio da Vida Real", min: 25, emo: "🌉", numero: 3 },
+      { nome: "O Que Eu Posso Fazer", min: 13, emo: "🧰", numero: 4 },
+      { nome: "Fechamento", min: 5, emo: "🏁" },
+    ],
+    telas: [
+      /* ---------- RETOMADA (7 min) ---------- */
+      { fase: 0, tipo: "capa", titulo: "Missão Girafa", sub: "Parte 2 · Construindo pontes",
+        nota: "Acolhimento. Pergunte como foi a semana." },
+      { fase: 0, tipo: "fala", titulo: "Que bom te ver de novo! 💚", texto: "Você já sabe reconhecer o <b>Chacal</b> e a <b>Girafa</b>. Hoje é dia de <b>praticar</b>: vamos transformar falas de briga em falas que constroem pontes!",
+        nota: "Retomada rápida da Parte 1." },
+      { fase: 0, tipo: "escolha", neutra: true, titulo: "🎯 E a missão da semana?", situacao: "Como foi a missão que você levou para casa?",
+        retorno: "Obrigado por contar! O que importa é tentar. 💛",
+        opcoes: [ { texto: "🌟 Fiz quase todos os dias" }, { texto: "👍 Fiz algumas vezes" }, { texto: "🙈 Esqueci" }, { texto: "😓 Foi difícil fazer" } ],
+        nota: "Se ele anotou quando o chacal apareceu, use essas situações no desafio livre da Fase 3." },
+      { fase: 0, tipo: "rodada", titulo: "🔁 Lembra da Girafa?", botoes: ["" + CH + " Chacal", "🦒 Girafa"], itens: [
+          { texto: "“Você nunca me escuta!”", certo: 0, explica: "“Nunca” é exagero do chacal." },
+          { texto: "“Fiquei chateado porque queria ser ouvido.”", certo: 1, explica: "Sentimento e necessidade: fala de girafa." },
+          { texto: "“Você é muito folgado.”", certo: 0, explica: "Rótulo de chacal." },
+          { texto: "“Você pode me esperar terminar de falar?”", certo: 1, explica: "Um pedido claro e possível." },
+        ],
+        nota: "Revisão rápida. Tecle 1 (chacal) ou 2 (girafa). Relembre os 4 passos se precisar." },
+
+      /* ---------- FASE 3 · DESAFIO DA VIDA REAL (25 min) ---------- */
+      { fase: 1, tipo: "mapa", agora: 3, nota: "Próxima parada: Desafio da Vida Real, a fase mais longa (25 min)." },
+      { fase: 1, tipo: "fala", titulo: "Hora de traduzir! 🌉", texto: "Vou mostrar situações do dia a dia e o que o Chacal diria. Você escolhe os pedaços da <b>frase de girafa</b>, um passo de cada vez!",
+        nota: "Ele escolhe uma opção em cada coluna, na ordem. Tecle 1 a 3 com a opção dita. Se escolher uma fala de chacal, aparece uma dica e ele tenta de novo." },
+      { fase: 1, tipo: "montar", titulo: "🎮 Desafio 1", emo: "🎮", situacao: "Seu irmão desligou o videogame no meio da sua partida.", chacal: "Você é um idiota! Sempre estraga tudo!",
+        partes: [
+          { rotulo: "👀 Observação", opcoes: [ { texto: "Você é um idiota…", ok: false, dica: "“Idiota” é um rótulo. O que a câmera filmou?" }, { texto: "Quando você desligou o jogo no meio da partida,", ok: true }, { texto: "Quando você estragou tudo de novo,", ok: false, dica: "“Estragou tudo de novo” é opinião. O que aconteceu de fato?" } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "você me deixou louco", ok: false, dica: "Isso culpa o outro. O que VOCÊ sentiu?" }, { texto: "eu fiquei com muita raiva", ok: true }, { texto: "você foi muito mal", ok: false, dica: "Isso é julgamento. Diga o seu sentimento." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque você é chato.", ok: false, dica: "Isso é um rótulo. Do que você precisava?" }, { texto: "porque ninguém me respeita.", ok: false, dica: "“Ninguém” é exagero. Qual era a sua necessidade?" }, { texto: "porque eu queria terminar o que comecei.", ok: true } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Você pode me avisar antes da próxima vez?", ok: true }, { texto: "Nunca mais encosta no meu jogo!", ok: false, dica: "Isso é uma ordem. Como pedir de um jeito possível?" }, { texto: "Some daqui!", ok: false, dica: "Isso afasta a pessoa. Que pedido resolveria?" } ] },
+        ],
+        nota: "Depois de montar, peça para ele ler a frase em voz alta com a entonação de girafa. Pergunte: “Como o irmão reagiria a cada frase?”" },
+      { fase: 1, tipo: "montar", titulo: "📱 Desafio 2", emo: "📱", situacao: "Uma amiga contou um segredo seu para o grupo.", chacal: "Você é falsa! Nunca mais falo com você!",
+        partes: [
+          { rotulo: "👀 Observação", opcoes: [ { texto: "Quando você contou meu segredo para o grupo,", ok: true }, { texto: "Quando você foi falsa comigo,", ok: false, dica: "“Falsa” é julgamento. O que ela fez de verdade?" }, { texto: "Como você sempre faz,", ok: false, dica: "“Sempre” é exagero do chacal." } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "eu odiei você", ok: false, dica: "Por baixo da raiva, o que mais você sentiu?" }, { texto: "você me traiu", ok: false, dica: "Isso fala dela. Como VOCÊ ficou?" }, { texto: "eu fiquei magoado(a) e envergonhado(a)", ok: true } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque eu preciso confiar nas minhas amigas.", ok: true }, { texto: "porque você não presta.", ok: false, dica: "Isso é ataque. Do que você precisa numa amizade?" }, { texto: "porque todo mundo é igual.", ok: false, dica: "Generalizar não ajuda. Qual é a sua necessidade?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Nunca mais fala comigo.", ok: false, dica: "Isso termina a conversa. Que pedido reconstrói a ponte?" }, { texto: "Você pode me perguntar antes de contar algo meu?", ok: true }, { texto: "Pede desculpa agora, na frente de todos!", ok: false, dica: "Isso é exigência. Como fazer um pedido possível?" } ] },
+        ],
+        nota: "Bom momento para falar de amizade e confiança. Pergunte se ele já viveu algo parecido." },
+      { fase: 1, tipo: "montar", titulo: "🏠 Desafio 3", emo: "🏠", situacao: "Sua mãe pediu para arrumar o quarto bem na hora da sua série favorita.", chacal: "Ai, que saco! Você só sabe mandar!",
+        partes: [
+          { rotulo: "👀 Observação", opcoes: [ { texto: "Você só sabe mandar…", ok: false, dica: "“Só sabe mandar” é opinião. O que aconteceu?" }, { texto: "Você nunca me deixa em paz…", ok: false, dica: "“Nunca” é exagero do chacal." }, { texto: "Quando você pediu para arrumar o quarto agora,", ok: true } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "eu fiquei frustrado(a)", ok: true }, { texto: "você me irritou de propósito", ok: false, dica: "Isso supõe a intenção dela. O que você sentiu?" }, { texto: "eu fiquei de saco cheio de você", ok: false, dica: "Isso ataca a pessoa. Nomeie o sentimento." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque você é chata.", ok: false, dica: "Rótulo de novo! Do que você precisava?" }, { texto: "porque eu queria descansar e ver o episódio.", ok: true }, { texto: "porque você não me entende.", ok: false, dica: "Isso fala dela. Qual é a sua necessidade?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Não vou arrumar e pronto!", ok: false, dica: "Isso fecha o diálogo. Que acordo seria possível?" }, { texto: "Posso arrumar logo depois que o episódio acabar?", ok: true }, { texto: "Arruma você!", ok: false, dica: "Isso é chacal. Que pedido ajudaria os dois?" } ] },
+        ],
+        nota: "Mostre que a mãe também tem necessidades (ordem, ajuda). A Girafa busca um acordo bom para os dois." },
+      { fase: 1, tipo: "montar", titulo: "🏫 Desafio 4", emo: "🏫", situacao: "Um colega pegou seu estojo sem pedir e ainda não devolveu.", chacal: "Ladrão! Devolve agora!",
+        partes: [
+          { rotulo: "👀 Observação", opcoes: [ { texto: "Quando você pegou meu estojo sem pedir,", ok: true }, { texto: "Seu ladrão,", ok: false, dica: "“Ladrão” é rótulo. O que a câmera filmou?" }, { texto: "Você é folgado,", ok: false, dica: "“Folgado” é opinião. O que aconteceu de fato?" } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "você me fez de bobo", ok: false, dica: "Isso culpa o outro. O que VOCÊ sentiu?" }, { texto: "eu fiquei preocupado(a)", ok: true }, { texto: "você me deu raiva de propósito", ok: false, dica: "Isso supõe a intenção dele. Nomeie o sentimento." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque eu preciso dele para fazer a lição.", ok: true }, { texto: "porque você é mal-educado.", ok: false, dica: "Isso é julgamento. Do que você precisa?" }, { texto: "porque ninguém respeita minhas coisas.", ok: false, dica: "“Ninguém” é exagero. Qual é a sua necessidade?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Se pegar de novo, vou contar pra todo mundo!", ok: false, dica: "Isso é ameaça. Como pedir de um jeito claro?" }, { texto: "Devolve, seu chato!", ok: false, dica: "O pedido está aí, mas veio com um rótulo." }, { texto: "Você pode me devolver e pedir antes da próxima vez?", ok: true } ] },
+        ],
+        nota: "Se der tempo, encene: você é o colega e ele fala a frase de girafa." },
+      { fase: 1, tipo: "montar", titulo: "🎧 Desafio 5", emo: "🎧", situacao: "No jogo online, um colega do time te xingou porque você errou uma jogada.", chacal: "Cala a boca, seu noob! Você é pior!",
+        partes: [
+          { rotulo: "👀 Observação", opcoes: [ { texto: "Seu noob,", ok: false, dica: "“Noob” é um rótulo. O que aconteceu de fato?" }, { texto: "Você é sempre tóxico,", ok: false, dica: "“Sempre tóxico” é julgamento. O que a câmera filmou?" }, { texto: "Quando você me xingou por causa da jogada,", ok: true } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "eu fiquei chateado(a)", ok: true }, { texto: "você me humilhou de propósito", ok: false, dica: "Isso supõe a intenção dele. O que você sentiu?" }, { texto: "você é um chato", ok: false, dica: "Isso é rótulo. Nomeie o seu sentimento." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque você joga mal também.", ok: false, dica: "Isso é ataque. Do que você precisa no jogo?" }, { texto: "porque eu quero jogar com respeito.", ok: true }, { texto: "porque todo mundo me odeia.", ok: false, dica: "“Todo mundo” é exagero. Qual é a sua necessidade?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Vou te denunciar para todo mundo!", ok: false, dica: "Isso é ameaça. Como pedir de um jeito claro?" }, { texto: "Você pode falar comigo sem xingar?", ok: true }, { texto: "Sai do time agora!", ok: false, dica: "Isso é ordem de chacal. Que pedido resolveria?" } ] },
+        ],
+        nota: "Converse sobre conflitos em jogos online e quando vale sair da partida ou bloquear (limite saudável não é chacal)." },
+      { fase: 1, tipo: "livre", titulo: "✍️ Agora uma situação sua", texto: "Pense numa briga ou chateação de verdade. Vamos montar a sua frase de girafa:",
+        campos: [
+          { rotulo: "👀 Observação: o que aconteceu?", exemplo: "Quando você…" },
+          { rotulo: "💛 Sentimento: o que eu senti?", exemplo: "eu fiquei…" },
+          { rotulo: "🌱 Necessidade: do que eu preciso?", exemplo: "porque eu preciso de…" },
+          { rotulo: "🙏 Pedido: o que eu peço?", exemplo: "Você pode…?" },
+        ],
+        nota: "Use uma situação da missão ou da Fase 1. Digite o que ele disser em cada campo (Enter passa para o próximo). Ajude a trocar julgamentos por observações. Se ele não quiser, pule esta tela." },
+      { fase: 1, tipo: "fala", titulo: "🎭 Hora de encenar!", texto: "Agora vamos treinar de verdade: eu faço o papel da outra pessoa e você usa a <b>sua frase de girafa</b>. Depois a gente troca de lugar!",
+        nota: "Role-play com a frase montada na tela anterior. Depois troque: ele faz o papel do outro e você responde como girafa. Pergunte como foi ouvir uma fala de girafa." },
+      { fase: 1, tipo: "insignia", emo: "🌉", nome: "Insígnia Construtor de Pontes", texto: "Você transformou falas de chacal em falas de girafa!",
+        nota: "Ideal estar por volta dos 32 minutos de sessão." },
+
+      /* ---------- FASE 4 · O QUE EU POSSO FAZER (13 min) ---------- */
+      { fase: 2, tipo: "mapa", agora: 4, nota: "Última fase: o que eu posso fazer." },
+      { fase: 2, tipo: "respiracao", titulo: "🦒 Pausa da Girafa", objeto: "🦒", rodadas: 3,
+        etapas: [["Inspire pelo nariz… o pescoço da girafa cresce 🌬️", 4, 1.7], ["Segure um pouquinho…", 2, 1.7], ["Solte devagar… agora dá para pensar 💨", 5, .8]],
+        nota: "Explique: quando o chacal quer falar, a pausa dá tempo para a girafa chegar. Pressione → para começar." },
+      { fase: 2, tipo: "cartoes", titulo: "🧰 Kit da Girafa", texto: "Quando a raiva chegar:", cartoes: [
+          { emo: "⏸️", titulo: "Pause", texto: "Respire antes de responder.", cor: "#7b8cff" },
+          { emo: "🏷️", titulo: "Nomeie", texto: "Diga para você: “estou com raiva”.", cor: "#ffb020" },
+          { emo: "🙏", titulo: "Peça", texto: "Fale o que precisa com um pedido claro.", cor: "#e85d9a" },
+          { emo: "👂", titulo: "Escute", texto: "Use as orelhas de girafa: o que o outro sente e precisa?", cor: "#3aa364" } ],
+        nota: "As orelhas de girafa servem para ouvir o sentimento e a necessidade por trás da fala do outro, mesmo quando ele fala como chacal." },
+      { fase: 2, tipo: "escolha", titulo: "👂 Orelhas de girafa 1", situacao: "Sua mãe chega do trabalho e diz alto: <b>“Esse quarto está uma bagunça!”</b> O que ela pode estar <b>sentindo e precisando</b>?",
+        opcoes: [
+          { texto: "Ela está cansada e precisa de ajuda com a casa.", boa: true, retorno: "Isso! Por trás da fala de chacal tinha cansaço e necessidade de ajuda. 👂" },
+          { texto: "Ela me odeia.", boa: false, retorno: "Essa é a orelha de chacal ouvindo. O que ela pode estar sentindo?" },
+          { texto: "Ela só gosta de mandar.", boa: false, retorno: "Tenta ouvir com orelhas de girafa: qual sentimento está escondido?" } ],
+        nota: "Ouvir o outro com empatia, mesmo quando ele fala como chacal. Pergunte como a conversa mudaria com essa escuta." },
+      { fase: 2, tipo: "escolha", titulo: "👂 Orelhas de girafa 2", situacao: "Seu amigo diz: <b>“Você nunca tem tempo pra mim!”</b> O que ele pode estar <b>sentindo e precisando</b>?",
+        opcoes: [
+          { texto: "Ele é chato e grudento.", boa: false, retorno: "Essa é a orelha de chacal. O que tem por trás da fala dele?" },
+          { texto: "Ele está com saudade e precisa de atenção.", boa: true, retorno: "Muito bem! Ele está sentindo falta de você. 💚" },
+          { texto: "Ele quer brigar comigo.", boa: false, retorno: "Talvez não! Que sentimento pode estar escondido?" } ],
+        nota: "Pergunte: “Como você poderia responder como girafa?” Ex.: “Você está com saudade? Vamos combinar um dia para jogar?”" },
+      { fase: 2, tipo: "ferramentas", chave: "ferramentas", max: 3, titulo: "🎒 O que vai na sua mochila?", texto: "Escolha até <b>3 truques</b> para usar nesta semana:", itens: [
+          { emo: "⏸️", nome: "Pausa da girafa", texto: "Respirar antes de responder" },
+          { emo: "🏷️", nome: "Dar nome ao que sinto", texto: "“Estou com raiva / triste / frustrado”" },
+          { emo: "🎥", nome: "Falar como câmera", texto: "Contar o fato, sem rótulos" },
+          { emo: "🙏", nome: "Fazer pedidos claros", texto: "“Você pode…?” em vez de ordens" },
+          { emo: "👂", nome: "Orelhas de girafa", texto: "Ouvir o que o outro sente" },
+          { emo: "🚶", nome: "Sair e voltar depois", texto: "“Preciso de um tempo, depois a gente conversa”" },
+        ],
+        nota: "Tecle 1 a 6 para marcar as escolhas dele (máximo 3). Elas aparecem no certificado." },
+      { fase: 2, tipo: "insignia", emo: "🧰", nome: "Insígnia Kit da Girafa", texto: "Sua mochila de girafa está pronta!",
+        nota: "Ideal estar por volta dos 45 minutos de sessão." },
+
+      /* ---------- FECHAMENTO (5 min) ---------- */
+      { fase: 3, tipo: "ferramentas", chave: "missao", max: 1, titulo: "🎯 Missão da semana", texto: "Escolha <b>uma</b> missão para treinar até o próximo encontro:", itens: [
+          { emo: "🦒", nome: "Usar uma frase de girafa numa conversa", texto: "" },
+          { emo: "⏸️", nome: "Fazer a pausa da girafa antes de responder", texto: "" },
+          { emo: "👂", nome: "Ouvir alguém com orelhas de girafa", texto: "" },
+          { emo: "🎭", nome: "Treinar a minha frase de girafa com alguém de casa", texto: "" },
+        ],
+        nota: "Combine com quem e quando ele vai treinar. A missão aparece no certificado e no resumo." },
+      { fase: 3, tipo: "final", titulo: "🏆 Girafa de Ouro", texto: "aprendeu a falar com o coração e a construir pontes!", ferramentas: "ferramentas", missao: "missao",
+        nota: "Parabenize pela missão completa. A sessão foi salva sozinha. Em ⚙️ Preparar sessão dá para copiar ou baixar o resumo." },
+    ],
+  },
+  ],
+};
+</script>
+<script src="motor-sessao.js"></script>
+</body>
+</html>

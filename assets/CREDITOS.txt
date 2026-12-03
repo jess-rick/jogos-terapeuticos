@@ -1,0 +1,16 @@
+CRÉDITOS E LICENÇAS DOS RECURSOS DE TERCEIROS
+
+Ícones (pasta assets/emoji)
+  Twemoji, versão 15.1.0 (https://github.com/jdecked/twemoji)
+  Gráficos licenciados sob Creative Commons Attribution 4.0 (CC-BY 4.0):
+  https://creativecommons.org/licenses/by/4.0/
+  O uso comercial é permitido, desde que o crédito seja mantido.
+  O crédito aparece no rodapé do menu (index.html).
+
+Fontes (pasta assets/fontes)
+  Baloo 2 (Ek Type) e Nunito (Vernon Adams e colaboradores)
+  SIL Open Font License 1.1: https://openfontlicense.org
+  Uso comercial e incorporação ao produto permitidos. As fontes não podem ser vendidas sozinhas.
+
+Personagens (assets/personagens.js), símbolo provisório (assets/marca.js), cenários e demais ilustrações
+  Desenhos próprios em SVG, feitos para esta coleção.

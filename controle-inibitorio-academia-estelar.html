@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Academia Estelar · Treino do Freio</title>
+<link rel="stylesheet" href="assets/fontes/fontes.css">
+<script src="assets/emoji.js"></script>
+<style>
+  :root{--fundo:#070b24;--painel:rgba(14,20,58,.88);--borda:rgba(120,200,255,.45);--ciano:#5ce1ff;--ciano-esc:#1b8fb8;--ouro:#ffd45c;--texto:#f2f6ff;--sub:#a9b8e8;--vermelho:#ff5a6e;--verde:#4ee38a;--roxo:#b07cff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--fundo);color:var(--texto);font-family:"Nunito",system-ui,sans-serif;user-select:none}
+  button{font-family:inherit;cursor:pointer}
+  #estrelas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .planeta{position:fixed;border-radius:50%;z-index:0;pointer-events:none}
+  .p1{width:340px;height:340px;right:-110px;bottom:-120px;background:radial-gradient(circle at 30% 30%,#ff9fd2,#a03b9e 55%,#3a0f4f);box-shadow:0 0 80px rgba(255,120,220,.35)}
+  .p2{width:120px;height:120px;left:6%;top:14%;background:radial-gradient(circle at 35% 30%,#9ff3ff,#2f8fd0 60%,#0d2f66);box-shadow:0 0 40px rgba(90,200,255,.35)}
+  .p2::after{content:"";position:absolute;left:-30%;top:42%;width:160%;height:16%;border-radius:50%;border:4px solid rgba(200,240,255,.55);transform:rotate(-14deg)}
+  .oculto{display:none!important}
+  .tela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;z-index:5}
+  .card{background:var(--painel);border:2px solid var(--borda);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05);backdrop-filter:blur(8px);padding:22px 28px}
+  .titulo{font-family:"Baloo 2",sans-serif;font-size:clamp(46px,7vw,84px);line-height:.95;margin:0;background:linear-gradient(180deg,#fff,#9feaff 55%,#4cb8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(80,190,255,.45))}
+  .sub{font-size:clamp(18px,2.2vw,23px);font-weight:800;color:var(--sub);max-width:640px;margin:0}
+  .btn{background:linear-gradient(180deg,#8ff0ff,#2fb6e6);color:#06223a;border:none;border-radius:16px;padding:14px 32px;font-size:22px;font-weight:900;box-shadow:0 5px 0 var(--ciano-esc),0 12px 26px rgba(0,0,0,.45);transition:transform .08s,filter .15s}
+  .btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ciano-esc)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn-sec{background:rgba(255,255,255,.08);color:var(--texto);border:2px solid rgba(255,255,255,.3);box-shadow:none}
+  .btn-peq{font-size:17px;padding:9px 18px}
+  .rotulo{font-size:15px;font-weight:900;color:var(--sub);text-transform:uppercase;letter-spacing:1.2px;margin-top:8px}
+  #inNome{font-size:24px;font-weight:800;text-align:center;width:min(380px,90%);padding:10px 14px;border-radius:14px;border:2px solid var(--borda);background:rgba(255,255,255,.07);color:#fff;margin:6px 0}
+  #inNome::placeholder{color:rgba(255,255,255,.4)}
+  #inNome.erro{border-color:var(--vermelho);animation:tremer .35s}
+  @keyframes tremer{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .linha{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .cor-nave{width:74px;height:74px;border-radius:18px;border:3px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);padding:6px}
+  .cor-nave.sel{border-color:var(--ouro);background:rgba(255,212,92,.15)}
+
+  /* HUD */
+  #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:12px;z-index:6}
+  #logo{font-size:34px;cursor:default}
+  #hudFase{flex:1;font-family:"Baloo 2",sans-serif;font-size:21px;font-weight:800;background:var(--painel);border:1px solid var(--borda);border-radius:14px;padding:8px 16px}
+  .chip{background:var(--painel);border:1px solid var(--borda);border-radius:14px;padding:8px 14px;font-size:20px;font-weight:900;color:var(--texto)}
+
+  /* Arena */
+  #arena{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:3;padding:70px 16px 16px}
+  #lembrete{font-size:clamp(17px,2vw,21px);font-weight:900;color:var(--sub);min-height:28px;text-align:center}
+  #lembrete b{color:var(--ouro)}
+  #visor{width:min(46vh,380px);height:min(46vh,380px);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,rgba(40,70,150,.55),rgba(8,14,44,.9) 70%);border:4px solid var(--borda);box-shadow:0 0 50px rgba(80,190,255,.25),inset 0 0 40px rgba(0,0,0,.6);transition:border-color .1s,box-shadow .1s}
+  #visor::before{content:"";position:absolute;inset:14%;border-radius:50%;border:2px dashed rgba(120,200,255,.18)}
+  #visor.contrario{border-color:var(--roxo);box-shadow:0 0 60px rgba(176,124,255,.45),inset 0 0 40px rgba(0,0,0,.6)}
+  #visor.alarme{border-color:var(--vermelho)!important;box-shadow:0 0 80px rgba(255,90,110,.8),inset 0 0 60px rgba(255,60,80,.35)!important}
+  #estimulo{width:62%;height:62%;display:flex;align-items:center;justify-content:center}
+  #estimulo svg{width:100%;height:100%;filter:drop-shadow(0 0 18px rgba(255,255,255,.25))}
+  #mira{position:absolute;font-size:34px;color:rgba(160,210,255,.55);font-weight:900}
+  #botoesResp{display:flex;gap:18px;justify-content:center;min-height:96px}
+  .resp{min-width:150px;height:92px;font-size:44px;border-radius:22px}
+  #btnUnico{min-width:300px;font-size:30px}
+  .estrela-voa{position:fixed;font-size:34px;z-index:8;pointer-events:none;animation:voa .8s ease-out forwards}
+  @keyframes voa{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+  #feedback{min-height:34px;font-size:24px;font-weight:900}
+  .fb-ok{color:var(--verde)} .fb-erro{color:#ffb0b8}
+
+  /* Diálogo com o robô Bip */
+  #dialogo{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(900px,95vw);z-index:7;display:flex;gap:18px;align-items:flex-start}
+  #dialogo .bip{width:96px;flex:none}
+  #dlgCorpo{flex:1;text-align:left}
+  #dlgTitulo{font-family:"Baloo 2",sans-serif;font-size:clamp(24px,2.8vw,32px);font-weight:800;color:var(--ouro);line-height:1.1;margin-bottom:6px}
+  #dlgTexto{font-size:clamp(18px,2vw,22px);font-weight:700;line-height:1.4}
+  #dlgTexto b{color:var(--ciano)}
+  .dlg-acoes{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+  .exemplos{display:flex;gap:18px;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
+  .exemplo{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:17px}
+  .exemplo svg{width:76px;height:76px}
+
+  /* Psicoeducação */
+  .semaforo{display:flex;gap:14px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+  .luz{width:200px;min-height:150px;border-radius:18px;border:3px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--texto);font-size:20px;font-weight:900;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .luz .bola{width:54px;height:54px;border-radius:50%;opacity:.35;transition:opacity .3s,box-shadow .3s}
+  .luz small{font-size:16px;font-weight:700;color:var(--sub);line-height:1.3}
+  .luz.aberta .bola{opacity:1}
+  .luz.vermelho .bola{background:#ff4d5e} .luz.vermelho.aberta .bola{box-shadow:0 0 30px #ff4d5e}
+  .luz.amarelo .bola{background:#ffc83d} .luz.amarelo.aberta .bola{box-shadow:0 0 30px #ffc83d}
+  .luz.verde .bola{background:#3ee07f}  .luz.verde.aberta .bola{box-shadow:0 0 30px #3ee07f}
+  .luz.aberta small{color:var(--texto)}
+  .opcoes-sit{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .op-sit{text-align:left;font-size:19px;font-weight:800;padding:12px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--texto)}
+  .op-sit.certa{border-color:var(--verde);background:rgba(78,227,138,.15)}
+  .op-sit.tente{border-color:#ffb0b8;background:rgba(255,90,110,.1)}
+  #respiracao{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  #foguete{font-size:90px;transition:transform linear;filter:drop-shadow(0 10px 30px rgba(255,170,60,.6))}
+  #respTxt{font-size:clamp(26px,3.2vw,36px);font-weight:900}
+  #respConta{font-size:56px;font-weight:900;color:var(--ouro)}
+  #respRodada{font-size:16px;font-weight:900;color:var(--sub);text-transform:uppercase;letter-spacing:1px}
+  #certificado{max-width:640px}
+  #certificado h2{font-family:"Baloo 2",sans-serif;color:var(--ouro);font-size:40px;margin:4px 0}
+  #certNome{font-size:34px;font-weight:900;color:var(--ciano)}
+  .lembrete-final{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+  .lembrete-final span{padding:8px 14px;border-radius:12px;font-weight:900;font-size:19px;color:#111}
+
+  #pausa{z-index:9;background:rgba(3,5,20,.75)}
+  #pausa h2{font-family:"Baloo 2",sans-serif;font-size:50px;margin:0;color:var(--ciano)}
+  #pausa p{font-size:22px;font-weight:800;margin:0}
+
+  /* PIN e painel (visual claro, para impressão) */
+  #modalPin{z-index:20;background:rgba(3,5,20,.75)}
+  #inPin{font-size:28px;text-align:center;width:180px;padding:8px;border-radius:10px;border:2px solid var(--borda);background:rgba(255,255,255,.08);color:#fff;letter-spacing:6px}
+  #pinErro{color:#ff8a9a;font-weight:800;min-height:24px}
+  #painel{position:fixed;inset:0;z-index:21;background:#f3f4fb;overflow:auto;padding:24px;font-family:system-ui,"Segoe UI",sans-serif;color:#222;user-select:text}
+  .painel-in{max-width:1040px;margin:0 auto;background:#fff;border-radius:16px;padding:24px 28px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  .painel-topo{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .painel-topo h2{margin:0;color:#16306b}
+  #painel .btn{font-size:16px;padding:9px 16px;box-shadow:none;color:#06223a}
+  #painel .btn-sec{color:#16306b;border-color:#c5d2f2;background:#fff}
+  .campos{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}
+  .campos label{font-weight:700;display:flex;flex-direction:column;gap:4px}
+  .campos input{font-size:16px;padding:6px 10px;border:1px solid #bbb;border-radius:8px}
+  .aviso-clinico{background:#eef4ff;border-left:5px solid #4a6cf7;padding:10px 14px;border-radius:8px;font-weight:600}
+  .aviso-incompleto{background:#fff0f0;border-left:5px solid #e74c3c;padding:10px 14px;border-radius:8px;font-weight:600}
+  .vendo{background:#f1f6ff;border-left:5px solid #2fb6e6;padding:8px 14px;border-radius:8px;font-weight:700;margin:12px 0 0}
+  #painel table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:15px}
+  #painel th,#painel td{border:1px solid #ddd;padding:7px 9px;text-align:left;vertical-align:top}
+  #painel th{background:#eaf1ff}
+  #painel td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .explica{font-size:14px;color:#555;margin:-10px 0 16px}
+  .painel-acoes{display:flex;gap:12px;flex-wrap:wrap}
+  #tabHistorico tr.atual td{background:#fffbe6}
+  #tabHistorico td .btn{margin:2px 4px 2px 0}
+  .historico-vazio{color:#666;font-style:italic}
+  .sep-painel{border:none;border-top:2px solid #eee;margin:26px 0 8px}
+  .nota-privacidade{font-size:14px;color:#555}
+  @media print{
+    body > *:not(#painel){display:none!important}
+    #painel{position:static;overflow:visible;background:#fff;padding:0}
+    .painel-in{box-shadow:none;padding:0}
+    .painel-acoes,.painel-hist,#btnFecharPainel,#painelVendo{display:none!important}
+    html,body{overflow:visible;height:auto;background:#fff}
+  }
+  @media (max-width:640px){ .resp{min-width:120px;height:80px;font-size:36px} #btnUnico{min-width:220px} #dialogo .bip{width:64px} .luz{width:100%} }
+</style>
+<link rel="stylesheet" href="assets/espaco-plano.css">
+</head>
+<body>
+<canvas id="estrelas"></canvas>
+<div class="planeta p1"></div><div class="planeta p2"></div>
+
+<section id="telaInicio" class="tela">
+  <svg width="150" height="150" viewBox="0 0 100 100" aria-hidden="true"><use href="#sNave"/></svg>
+  <h1 class="titulo">Academia<br>Estelar</h1>
+  <p class="sub">Todo piloto de foguete precisa de um bom <b style="color:var(--ouro)">freio</b>. Venha treinar o seu!</p>
+  <button id="btnJogar" class="btn">🚀 Começar o treino</button>
+</section>
+
+<section id="telaNome" class="tela oculto">
+  <div class="card" style="max-width:640px;width:100%">
+    <div class="rotulo" style="margin-top:0">Qual é o seu nome, cadete?</div>
+    <input id="inNome" maxlength="40" autocomplete="off" placeholder="Escreva aqui">
+    <div class="rotulo">Escolha a cor do seu foguete</div>
+    <div class="linha" id="cores"></div>
+    <button id="btnPronto" class="btn" style="margin-top:10px">Entrar na academia ➜</button>
+  </div>
+</section>
+
+<div id="hud" class="oculto">
+  <div id="logo" title="Academia Estelar">🚀</div>
+  <div id="hudFase">Treino</div>
+  <div class="chip" id="hudEstrelas">⭐ 0</div>
+  <button class="chip" id="btnSom" title="Ligar/desligar sons">🔊</button>
+  <button class="chip" id="btnPausa" title="Pausar">⏸</button>
+</div>
+
+<div id="arena" class="oculto">
+  <div id="lembrete"></div>
+  <div id="visor"><span id="mira">+</span><div id="estimulo"></div></div>
+  <div id="feedback"></div>
+  <div id="botoesResp">
+    <button id="btnEsq" class="btn resp" aria-label="Esquerda">⬅</button>
+    <button id="btnUnico" class="btn resp" aria-label="Capturar">💎 Capturar</button>
+    <button id="btnDir" class="btn resp" aria-label="Direita">➡</button>
+  </div>
+</div>
+
+<div id="dialogo" class="card oculto">
+  <svg class="bip" viewBox="0 0 100 120" aria-hidden="true"><use href="#sBip"/></svg>
+  <div id="dlgCorpo">
+    <div id="dlgTitulo"></div>
+    <div id="dlgTexto"></div>
+    <div class="dlg-acoes"><button id="dlgOuvir" class="btn btn-sec btn-peq">🔊 Ouvir</button><button id="dlgBtn" class="btn">Próximo ➜</button></div>
+  </div>
+</div>
+
+<div id="respiracao" class="oculto">
+  <div id="respRodada"></div>
+  <div id="foguete">🚀</div>
+  <div id="respTxt"></div>
+  <div id="respConta"></div>
+</div>
+
+<section id="telaFim" class="tela oculto">
+  <div id="certificado" class="card">
+    <div style="font-size:60px">🏅</div>
+    <h2>Certificado de Cadete do Freio</h2>
+    <div id="certNome"></div>
+    <p id="certTexto" style="font-size:20px;font-weight:700"></p>
+    <div class="lembrete-final"><span style="background:#ff6b78">🔴 PARE</span><span style="background:#ffd45c">🟡 PENSE</span><span style="background:#4ee38a">🟢 FAÇA</span></div>
+    <button id="btnTchau" class="btn">Até a próxima missão! 👋</button>
+  </div>
+</section>
+
+<div id="pausa" class="tela oculto">
+  <h2>Pausa</h2>
+  <p>O Bip está esperando você 🤖</p>
+  <button id="btnContinuar" class="btn">▶ Continuar</button>
+</div>
+
+<div id="modalPin" class="tela oculto">
+  <div class="card">
+    <h2 style="margin-top:0;font-family:'Baloo 2',sans-serif;color:var(--ouro)">Área da psicóloga</h2>
+    <p style="font-weight:800">Digite o PIN</p>
+    <input id="inPin" type="password" inputmode="numeric" autocomplete="off">
+    <div id="pinErro"></div>
+    <div class="linha"><button id="btnPinCancelar" class="btn btn-sec btn-peq">Cancelar</button><button id="btnPinOk" class="btn btn-peq">Entrar</button></div>
+  </div>
+</div>
+
+<div id="painel" class="oculto">
+  <div class="painel-in">
+    <div class="painel-topo"><h2>Painel da psicóloga · Controle inibitório</h2><button id="btnFecharPainel" class="btn btn-sec btn-peq">Fechar ✕</button></div>
+    <div id="painelVendo" class="vendo"></div>
+    <div class="campos">
+      <label>Nome da criança <input id="inNomePainel" maxlength="60" placeholder="Nome"></label>
+      <label>Data <input id="inData" type="date"></label>
+    </div>
+    <p class="aviso-clinico">⚠️ Estes são indicadores de desempenho do jogo, baseados em tarefas clássicas de controle inibitório (Go/No-Go, Sinal de Pare e tarefa de inversão de regra). <b>Não é um teste padronizado e não tem normas</b>: não use para diagnóstico. Interprete junto com a observação clínica, a entrevista e o relato da escola e dos responsáveis.</p>
+    <div id="painelAvisos"></div>
+    <div id="painelResultados"></div>
+    <div class="painel-acoes">
+      <button id="btnCSV" class="btn btn-peq">⬇ Exportar CSV (ensaio a ensaio)</button>
+      <button id="btnImprimir" class="btn btn-sec btn-peq">🖨 Imprimir / Salvar PDF</button>
+      <button id="btnVoltarAtual" class="btn btn-sec btn-peq oculto">↩ Voltar para a aplicação atual</button>
+    </div>
+    <div class="painel-hist">
+      <hr class="sep-painel">
+      <h3>Aplicações salvas neste computador</h3>
+      <p class="nota-privacidade">Os resultados são salvos automaticamente ao fim de cada bloco, apenas neste navegador e neste computador. Nada é enviado para a internet. Faça um backup de vez em quando: limpar os dados do navegador apaga o histórico.</p>
+      <table id="tabHistorico"></table>
+      <p id="histMsg" class="nota-privacidade" style="font-weight:700"></p>
+      <div class="painel-acoes">
+        <button id="btnCSVTodos" class="btn btn-peq">⬇ Exportar resumo de todas (CSV)</button>
+        <button id="btnBackup" class="btn btn-sec btn-peq">💾 Fazer backup</button>
+        <button id="btnRestaurar" class="btn btn-sec btn-peq">📂 Restaurar backup</button>
+        <button id="btnNovaAplicacao" class="btn btn-sec btn-peq">🔄 Nova aplicação (outra criança)</button>
+        <input id="inBackup" type="file" accept=".json,application/json" class="oculto">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Desenhos reutilizáveis -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gCristal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset=".5" stop-color="#5ce1ff"/><stop offset="1" stop-color="#1b6fd8"/></linearGradient>
+    <radialGradient id="gMeteoro" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffb199"/><stop offset=".45" stop-color="#e8323f"/><stop offset="1" stop-color="#5a0a18"/></radialGradient>
+    <linearGradient id="gSeta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffb300"/></linearGradient>
+    <linearGradient id="gNaveCorpo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7ff"/><stop offset="1" stop-color="#b9c6e6"/></linearGradient>
+    <symbol id="sCristal" viewBox="0 0 100 100">
+      <polygon points="50,4 82,34 66,96 34,96 18,34" fill="url(#gCristal)" stroke="#e9fdff" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="50,4 62,34 50,96 38,34" fill="rgba(255,255,255,.35)"/>
+      <polyline points="18,34 82,34" stroke="#e9fdff" stroke-width="2.5" fill="none"/>
+    </symbol>
+    <symbol id="sMeteoro" viewBox="0 0 100 100">
+      <g fill="#ff8a3d">
+        <polygon points="50,0 58,20 42,20"/><polygon points="100,50 80,58 80,42"/><polygon points="50,100 42,80 58,80"/><polygon points="0,50 20,42 20,58"/>
+        <polygon points="86,14 76,32 68,24"/><polygon points="86,86 68,76 76,68"/><polygon points="14,86 24,68 32,76"/><polygon points="14,14 32,24 24,32"/>
+      </g>
+      <circle cx="50" cy="50" r="32" fill="url(#gMeteoro)" stroke="#ffcf9e" stroke-width="3"/>
+      <circle cx="40" cy="44" r="7" fill="rgba(70,0,10,.55)"/><circle cx="60" cy="60" r="5" fill="rgba(70,0,10,.55)"/><circle cx="58" cy="38" r="3.5" fill="rgba(70,0,10,.55)"/>
+    </symbol>
+    <symbol id="sSeta" viewBox="0 0 100 100">
+      <path d="M8 50 L46 14 L46 34 L92 34 L92 66 L46 66 L46 86 Z" fill="url(#gSeta)" stroke="#fff4c4" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sMao" viewBox="0 0 100 100">
+      <polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30" fill="#e8323f" stroke="#fff" stroke-width="5"/>
+      <text x="50" y="62" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif">PARE</text>
+    </symbol>
+    <symbol id="sNave" viewBox="0 0 100 100">
+      <path d="M50 4 C68 22 70 48 66 70 L34 70 C30 48 32 22 50 4 Z" fill="url(#gNaveCorpo)" stroke="#fff" stroke-width="2"/>
+      <circle cx="50" cy="36" r="9" fill="#5ce1ff" stroke="#1b6fd8" stroke-width="3"/>
+      <path class="aleta" d="M34 52 L18 76 L34 72 Z M66 52 L82 76 L66 72 Z" fill="var(--corNave,#ff5a6e)"/>
+      <path d="M40 70 L50 96 L60 70 Z" fill="#ffb347"/><path d="M45 70 L50 86 L55 70 Z" fill="#fff3b0"/>
+    </symbol>
+    <symbol id="sBip" viewBox="0 0 100 120">
+      <line x1="50" y1="6" x2="50" y2="22" stroke="#9feaff" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#ffd45c"/>
+      <rect x="14" y="22" width="72" height="56" rx="20" fill="#e8f2ff" stroke="#5ce1ff" stroke-width="3"/>
+      <rect x="24" y="34" width="52" height="30" rx="12" fill="#0d1a44"/>
+      <circle cx="40" cy="49" r="7" fill="#5ce1ff"/><circle cx="60" cy="49" r="7" fill="#5ce1ff"/>
+      <circle cx="42" cy="47" r="2.5" fill="#fff"/><circle cx="62" cy="47" r="2.5" fill="#fff"/>
+      <path d="M42 70 Q50 75 58 70" stroke="#2fb6e6" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="28" y="82" width="44" height="30" rx="12" fill="#c9dcff" stroke="#5ce1ff" stroke-width="3"/>
+      <circle cx="50" cy="97" r="6" fill="#ffd45c"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. CONFIGURAÇÃO (a psicóloga pode ajustar esta seção)
+   ===================================================================== */
+const PIN_PSICOLOGA = "1234";      // painel: Ctrl+Shift+P ou 5 toques no 🚀 do canto
+
+// Missão 1 · Chuva de Cristais (Go/No-Go): aperta para cristal, NÃO aperta para meteoro
+const GNG = { pratica: 8, ensaios: 48, propNoGo: .25, estimuloMs: 750, janelaMs: 1000, intervalo: [700, 1200] };
+// Missão 2 · Alarme do Radar (Sinal de Pare): aperta o lado da seta, mas para se o alarme tocar
+const PARE = { pratica: 8, ensaios: 48, propPare: .25, janelaMs: 1250, ssdInicial: 250, ssdPasso: 50, ssdMin: 50, ssdMax: 900, intervalo: [700, 1100] };
+// Missão 3 · Planeta ao Contrário (inversão de regra): primeiro segue a seta, depois faz o contrário
+const CONTRARIO = { pratica: 4, ensaiosPorBloco: 20, janelaMs: 2500, intervalo: [600, 1000] };
+const ANTECIPACAO_MS = 150;       // respostas mais rápidas que isso contam como antecipação
+
+/* =====================================================================
+   2. UTILITÁRIOS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const mostrar = e => e.classList.remove("oculto");
+const esconder = e => e.classList.add("oculto");
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const entre = (a, b) => a + Math.random() * (b - a);
+const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const dp = a => { if (a.length < 2) return null; const m = media(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const mediana = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+
+// Sequência sem mais de `maxSeguidos` estímulos raros em sequência e começando com 2 comuns
+function sequencia(n, propRaro, maxSeguidos = 2) {
+  const nRaro = Math.round(n * propRaro);
+  for (let tent = 0; tent < 500; tent++) {
+    const s = embaralhar([...Array(nRaro).fill(true), ...Array(n - nRaro).fill(false)]);
+    if (s[0] || s[1]) continue;
+    let ok = true, seg = 0;
+    for (const r of s) { seg = r ? seg + 1 : 0; if (seg > maxSeguidos) { ok = false; break; } }
+    if (ok) return s;
+  }
+  return embaralhar([...Array(nRaro).fill(true), ...Array(n - nRaro).fill(false)]);
+}
+const lados = n => embaralhar(Array.from({ length: n }, (_, i) => i % 2 ? "dir" : "esq"));
+
+/* ---------- Som ---------- */
+let somLigado = true, actx = null;
+function tom(freq, dur, tipo = "sine", vol = .12, atraso = 0) {
+  if (!somLigado) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime + atraso, o = actx.createOscillator(), g = actx.createGain();
+    o.type = tipo; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .05);
+  } catch (e) { /* sem áudio */ }
+}
+const som = {
+  clique: () => tom(660, .07, "triangle", .08),
+  estrela: () => { tom(988, .12, "sine", .09); tom(1318, .16, "sine", .07, .06); },
+  alarme: () => tom(880, .28, "square", .09),               // sinal de pare (também é visual: placa PARE e visor vermelho)
+  fase: () => [523, 659, 784, 1046].forEach((f, k) => tom(f, .3, "triangle", .1, k * .12)),
+  ops: () => tom(240, .18, "sine", .07),
+};
+let vozes = [];
+function carregarVoz() { vozes = speechSynthesis ? speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith("pt")) : []; }
+if (window.speechSynthesis) { carregarVoz(); speechSynthesis.onvoiceschanged = carregarVoz; }
+function falar(txt) {
+  if (!window.speechSynthesis || !somLigado) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g, "").replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ""));
+  u.lang = "pt-BR"; u.rate = .95; const v = vozes.find(v => v.lang === "pt-BR") || vozes[0]; if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+const calar = () => window.speechSynthesis && speechSynthesis.cancel();
+
+/* ---------- Fundo de estrelas ---------- */
+const cv = $("estrelas"), cx = cv.getContext("2d");
+let pontos = [];
+function redimensionar() {
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  pontos = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), r: entre(.4, 1.8), f: entre(0, 6), v: entre(.002, .012) }));
+}
+addEventListener("resize", redimensionar); redimensionar();
+let tAnt = performance.now(), turbo = 0;
+(function desenhar(t) {
+  requestAnimationFrame(desenhar);
+  const dt = Math.min(.05, (t - tAnt) / 1000); tAnt = t;
+  const g = cx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, "#161c4c"); g.addColorStop(.6, "#1d2560"); g.addColorStop(1, "#28296e");
+  cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+  turbo = Math.max(0, turbo - dt * .8);
+  pontos.forEach(p => {
+    p.y += p.v * dt * (6 + turbo * 60); if (p.y > 1) { p.y = 0; p.x = Math.random(); }
+    const a = .45 + Math.sin(t / 600 + p.f) * .35;
+    cx.fillStyle = `rgba(220,235,255,${a})`;
+    cx.beginPath(); cx.arc(p.x * cv.width, p.y * cv.height, p.r * devicePixelRatio, 0, Math.PI * 2); cx.fill();
+  });
+})(tAnt);
+
+/* =====================================================================
+   3. ESTADO DA SESSÃO E SALVAMENTO (localStorage, só neste navegador)
+   ===================================================================== */
+const CHAVE_BD = "controle-inibitorio-academia-estelar:aplicacoes";
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sessao = { id: novoId(), nome: "", data: hoje(), inicio: new Date().toISOString(), corNave: "#ff5a6e", concluida: false, psicoeducacao: false, estrelas: 0, ensaios: [] };
+let falhaAoSalvar = false, saindo = false;
+function lerBD() { try { const l = JSON.parse(localStorage.getItem(CHAVE_BD) || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } }
+function gravarBD(l) {
+  try { localStorage.setItem(CHAVE_BD, JSON.stringify(l)); falhaAoSalvar = false; return true; }
+  catch (e) { falhaAoSalvar = true; console.warn("Não foi possível salvar:", e); return false; }
+}
+const registroDaSessao = () => ({ ...sessao, ensaios: sessao.ensaios.slice(), atualizado: new Date().toISOString() });
+function salvarSessao() {
+  if (!sessao.nome) return;
+  const l = lerBD(), r = registroDaSessao(), i = l.findIndex(x => x.id === r.id);
+  if (i < 0) l.push(r); else l[i] = r;
+  gravarBD(l);
+}
+function atualizarRegistro(id, campos) {
+  const l = lerBD(), r = l.find(x => x.id === id);
+  if (r) { Object.assign(r, campos, { atualizado: new Date().toISOString() }); gravarBD(l); }
+}
+
+/* =====================================================================
+   4. TELAS INICIAIS
+   ===================================================================== */
+const CORES = ["#ff5a6e", "#ffb347", "#4ee38a", "#5ce1ff", "#b07cff", "#ff7ac0"];
+CORES.forEach(c => {
+  const b = document.createElement("button"); b.className = "cor-nave" + (c === sessao.corNave ? " sel" : "");
+  b.innerHTML = `<svg viewBox="0 0 100 100" style="--corNave:${c}"><use href="#sNave"/></svg>`;
+  b.setAttribute("aria-label", "Cor do foguete");
+  b.onclick = () => { som.clique(); sessao.corNave = c; document.documentElement.style.setProperty("--corNave", c); document.querySelectorAll(".cor-nave").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); };
+  $("cores").appendChild(b);
+});
+document.documentElement.style.setProperty("--corNave", sessao.corNave);
+$("btnJogar").onclick = () => { som.clique(); esconder($("telaInicio")); mostrar($("telaNome")); setTimeout(() => $("inNome").focus(), 50); };
+$("btnPronto").onclick = () => {
+  const nome = $("inNome").value.trim().replace(/\s+/g, " ");
+  if (!nome) { const c = $("inNome"); c.classList.remove("erro"); void c.offsetWidth; c.classList.add("erro"); c.focus(); return; }
+  som.clique(); sessao.nome = nome; salvarSessao();
+  esconder($("telaNome")); mostrar($("hud"));
+  jornada();
+};
+$("inNome").addEventListener("keydown", e => { if (e.key === "Enter") $("btnPronto").click(); });
+$("inNome").addEventListener("input", () => $("inNome").classList.remove("erro"));
+
+/* ---------- Diálogo do Bip ---------- */
+function dialogo(titulo, html, { botao = "Próximo ➜", habilitado = true, aoAbrir } = {}) {
+  return new Promise(res => {
+    $("dlgTitulo").textContent = titulo; $("dlgTexto").innerHTML = html;
+    $("dlgBtn").textContent = botao; $("dlgBtn").disabled = !habilitado;
+    mostrar($("dialogo")); falar(titulo + ". " + $("dlgTexto").textContent);
+    $("dlgOuvir").onclick = () => falar(titulo + ". " + $("dlgTexto").textContent);
+    $("dlgBtn").onclick = () => { som.clique(); calar(); esconder($("dialogo")); res(); };
+    if (aoAbrir) aoAbrir();
+    setTimeout(() => $("dlgBtn").focus(), 30);
+  });
+}
+const ex = (simbolo, legenda, extra = "") => `<div class="exemplo"><svg viewBox="0 0 100 100" ${extra}><use href="#${simbolo}"/></svg>${legenda}</div>`;
+
+/* =====================================================================
+   5. MOTOR DOS ENSAIOS
+   ===================================================================== */
+let ensaioAtivo = null, pausado = false, painelAberto = false;
+let estrelas = 0;
+function ganharEstrela() {
+  estrelas++; sessao.estrelas = estrelas; $("hudEstrelas").textContent = "⭐ " + estrelas; som.estrela();
+  const v = $("visor").getBoundingClientRect(), h = $("hudEstrelas").getBoundingClientRect();
+  const s = document.createElement("div"); s.className = "estrela-voa"; s.textContent = "⭐";
+  s.style.left = (v.left + v.width / 2 - 17) + "px"; s.style.top = (v.top + v.height / 2 - 17) + "px";
+  s.style.setProperty("--dx", (h.left - v.left - v.width / 2 + 10) + "px"); s.style.setProperty("--dy", (h.top - v.top - v.height / 2) + "px");
+  document.body.appendChild(s); setTimeout(() => s.remove(), 850);
+}
+function modoBotoes(modo) {           // "unico" | "lados" | "nenhum"
+  $("btnUnico").classList.toggle("oculto", modo !== "unico");
+  $("btnEsq").classList.toggle("oculto", modo !== "lados");
+  $("btnDir").classList.toggle("oculto", modo !== "lados");
+}
+function desenharEstimulo(tipo) {
+  const e = $("estimulo");
+  if (!tipo) { e.innerHTML = ""; $("mira").style.visibility = "visible"; return; }
+  $("mira").style.visibility = "hidden";
+  if (tipo === "cristal") e.innerHTML = `<svg viewBox="0 0 100 100"><use href="#sCristal"/></svg>`;
+  else if (tipo === "meteoro") e.innerHTML = `<svg viewBox="0 0 100 100"><use href="#sMeteoro"/></svg>`;
+  else if (tipo === "esq" || tipo === "dir") e.innerHTML = `<svg viewBox="0 0 100 100" style="transform:scaleX(${tipo === "dir" ? -1 : 1})"><use href="#sSeta"/></svg>`;
+}
+// Apresenta um estímulo e espera a resposta. Retorna { resposta, tr, sinalPare }.
+function apresentarEnsaio({ estimulo, estimuloMs = null, janelaMs, ssd = null, terminaAoResponder = true }) {
+  return new Promise(res => {
+    requestAnimationFrame(() => {
+      desenharEstimulo(estimulo);
+      const t0 = performance.now(), timers = [];
+      const ens = { t0, resposta: null, tr: null, sinal: false, interrompido: false };
+      const fim = () => {
+        timers.forEach(clearTimeout); ensaioAtivo = null;
+        desenharEstimulo(null); $("visor").classList.remove("alarme");
+        res({ resposta: ens.resposta, tr: ens.tr, sinalPare: ens.sinal, interrompido: ens.interrompido });
+      };
+      ens.responder = lado => {
+        if (ens.resposta !== null) return;
+        ens.resposta = lado; ens.tr = Math.round(performance.now() - t0);
+        if (terminaAoResponder) fim();
+      };
+      ens.interromper = () => { ens.interrompido = true; };
+      ensaioAtivo = ens;
+      if (estimuloMs) timers.push(setTimeout(() => { if (ensaioAtivo === ens) desenharEstimulo(null); }, estimuloMs));
+      if (ssd !== null) timers.push(setTimeout(() => {
+        if (ensaioAtivo !== ens || ens.resposta !== null) return;
+        ens.sinal = true; som.alarme(); $("visor").classList.add("alarme");
+        $("estimulo").innerHTML = `<svg viewBox="0 0 100 100"><use href="#sMao"/></svg>`;
+      }, ssd));
+      timers.push(setTimeout(fim, janelaMs));
+    });
+  });
+}
+// Entre ensaios: respeita a pausa e o painel
+async function intervalo(ms) {
+  await espera(ms);
+  while (pausado || painelAberto) await espera(120);
+}
+function feedback(txt, ok) {
+  const f = $("feedback"); f.textContent = txt; f.className = ok ? "fb-ok" : "fb-erro";
+  clearTimeout(feedback.t); feedback.t = setTimeout(() => f.textContent = "", 700);
+}
+function registrar(dados) {
+  sessao.ensaios.push({ ...dados, rt: dados.rt ?? null });
+}
+
+// Entrada pelo teclado
+addEventListener("keydown", e => {
+  if (e.repeat || !ensaioAtivo || /INPUT/.test(document.activeElement.tagName)) return;
+  const k = e.key;
+  if (k === " " || k === "Enter") { e.preventDefault(); if (!$("btnUnico").classList.contains("oculto")) ensaioAtivo.responder("unico"); }
+  else if (k === "ArrowLeft" || k === "a" || k === "A" || k === "f" || k === "F") { e.preventDefault(); if (!$("btnEsq").classList.contains("oculto")) ensaioAtivo.responder("esq"); }
+  else if (k === "ArrowRight" || k === "l" || k === "L" || k === "j" || k === "J") { e.preventDefault(); if (!$("btnDir").classList.contains("oculto")) ensaioAtivo.responder("dir"); }
+});
+[["btnUnico", "unico"], ["btnEsq", "esq"], ["btnDir", "dir"]].forEach(([id, lado]) => {
+  $(id).addEventListener("pointerdown", e => { e.preventDefault(); if (ensaioAtivo) ensaioAtivo.responder(lado); });
+  $(id).addEventListener("click", e => e.preventDefault());
+});
+
+/* =====================================================================
+   6. MISSÃO 1 · CHUVA DE CRISTAIS (Go/No-Go)
+   ===================================================================== */
+async function missaoGoNoGo() {
+  $("hudFase").textContent = "🌠 Missão 1 de 3 · Chuva de Cristais";
+  await dialogo("🌠 Missão 1: Chuva de Cristais", `Vão aparecer coisas no visor do foguete.<div class="exemplos">${ex("sCristal", "Cristal: aperte!")}${ex("sMeteoro", "Meteoro: NÃO aperte!")}</div>Quando aparecer um <b>cristal</b>, aperte <b>💎 Capturar</b> (ou a barra de espaço) bem rápido. Quando aparecer um <b>meteoro</b>, segure o dedo: use o seu <b>freio</b>!`, { botao: "Treinar ➜" });
+  await blocoGoNoGo(true);
+  await dialogo("Muito bem! 🚀", "Agora é pra valer. Lembre: <b>cristal = aperta</b>, <b>meteoro = freio</b>. Seja rápido, mas com cuidado!", { botao: "Começar ➜" });
+  await blocoGoNoGo(false);
+  salvarSessao(); som.fase(); turbo = 1;
+}
+async function blocoGoNoGo(pratica) {
+  mostrar($("arena")); modoBotoes("unico"); $("visor").classList.remove("contrario");
+  $("lembrete").innerHTML = "💎 Cristal: <b>aperte</b> · ☄️ Meteoro: <b>freio!</b>";
+  const n = pratica ? GNG.pratica : GNG.ensaios;
+  const seq = pratica ? embaralhar([false, false, true, false, false, true, false, false]) : sequencia(n, GNG.propNoGo);
+  await intervalo(800);
+  for (let i = 0; i < seq.length; i++) {
+    const nogo = seq[i];
+    const r = await apresentarEnsaio({ estimulo: nogo ? "meteoro" : "cristal", estimuloMs: GNG.estimuloMs, janelaMs: GNG.janelaMs });
+    const respondeu = r.resposta !== null, correto = nogo ? !respondeu : respondeu;
+    registrar({ tarefa: "gonogo", pratica, n: i + 1, tipo: nogo ? "nogo" : "go", estimulo: nogo ? "meteoro" : "cristal", resposta: respondeu ? "apertou" : "", correto, rt: r.tr, invalido: r.interrompido });
+    if (correto) ganharEstrela();
+    if (pratica) feedback(correto ? (nogo ? "Freio perfeito! 🛑" : "Capturou! 💎") : (nogo ? "Era meteoro: freio! ☄️" : "Era cristal: aperte! 💎"), correto);
+    await intervalo(entre(...GNG.intervalo) + (pratica ? 500 : 0));
+  }
+  esconder($("arena"));
+}
+
+/* =====================================================================
+   7. MISSÃO 2 · ALARME DO RADAR (Sinal de Pare)
+   ===================================================================== */
+let ssdAtual = PARE.ssdInicial;
+async function missaoPare() {
+  $("hudFase").textContent = "📡 Missão 2 de 3 · Alarme do Radar";
+  await dialogo("📡 Missão 2: Alarme do Radar", `Uma seta vai aparecer no radar. Aperte o lado para onde ela aponta: <b>⬅</b> ou <b>➡</b> (ou as setas do teclado).<div class="exemplos">${ex("sSeta", "Aponta ⬅")}${ex("sMao", "Alarme: PARE!")}</div>Às vezes, logo depois da seta, o <b>alarme</b> toca e aparece a placa <b>PARE</b>. Aí você freia e não aperta nada! Não fique esperando o alarme: responda rápido à seta, e freie só quando ele tocar.`, { botao: "Treinar ➜" });
+  await blocoPare(true);
+  await dialogo("Ótimo treino! 📡", "Agora é pra valer. O alarme às vezes vem cedo e às vezes vem tarde, e <b>ninguém</b> consegue frear todas as vezes. Isso é normal! Responda rápido à seta e use o freio quando ouvir o alarme.", { botao: "Começar ➜" });
+  await blocoPare(false);
+  salvarSessao(); som.fase(); turbo = 1;
+}
+async function blocoPare(pratica) {
+  mostrar($("arena")); modoBotoes("lados"); $("visor").classList.remove("contrario");
+  $("lembrete").innerHTML = "Aperte o lado da seta · Alarme: <b>freio!</b>";
+  const n = pratica ? PARE.pratica : PARE.ensaios;
+  const seq = pratica ? [false, false, true, false, true, false, false, true] : sequencia(n, PARE.propPare);
+  const dirs = lados(n);
+  if (pratica) ssdAtual = PARE.ssdInicial;
+  await intervalo(800);
+  for (let i = 0; i < seq.length; i++) {
+    const pare = seq[i], lado = dirs[i], ssd = pare ? ssdAtual : null;
+    const r = await apresentarEnsaio({ estimulo: lado, janelaMs: PARE.janelaMs, ssd });
+    let correto;
+    if (pare) {
+      correto = r.resposta === null;
+      ssdAtual = Math.max(PARE.ssdMin, Math.min(PARE.ssdMax, ssdAtual + (correto ? PARE.ssdPasso : -PARE.ssdPasso)));
+    } else correto = r.resposta === lado;
+    registrar({ tarefa: "pare", pratica, n: i + 1, tipo: pare ? "pare" : "go", estimulo: lado, ssd, resposta: r.resposta || "", correto, rt: r.tr, invalido: r.interrompido });
+    if (correto) ganharEstrela();
+    if (pratica) feedback(pare ? (correto ? "Freou no alarme! 🛑" : "Alarme tocou: freio! 🚨") : (correto ? "Isso! 🎯" : r.resposta ? "Era para o outro lado!" : "Mais rápido! ⚡"), correto);
+    await intervalo(entre(...PARE.intervalo) + (pratica ? 500 : 0));
+  }
+  esconder($("arena"));
+}
+
+/* =====================================================================
+   8. MISSÃO 3 · PLANETA AO CONTRÁRIO (inversão de regra)
+   ===================================================================== */
+async function missaoContrario() {
+  $("hudFase").textContent = "🪐 Missão 3 de 3 · Planeta ao Contrário";
+  await dialogo("🪐 Missão 3: Planeta ao Contrário", `Primeira parte: a seta mostra o caminho. Aperte <b>o mesmo lado</b> da seta.<div class="exemplos">${ex("sSeta", "Seta ⬅ → aperte ⬅")}</div>Sem pressa demais: o importante é acertar.`, { botao: "Começar ➜" });
+  await blocoContrario("igual", true); await blocoContrario("igual", false);
+  await dialogo("🪐 Chegamos ao Planeta ao Contrário!", `Aqui tudo é ao contrário! Agora aperte o <b>lado oposto</b> da seta.<div class="exemplos">${ex("sSeta", "Seta ⬅ → aperte ➡")}</div>Seu cérebro vai querer seguir a seta. Use o <b>freio</b> e pense antes de apertar!`, { botao: "Treinar ➜" });
+  await blocoContrario("contrario", true); await blocoContrario("contrario", false);
+  salvarSessao(); som.fase(); turbo = 1;
+}
+async function blocoContrario(regra, pratica) {
+  mostrar($("arena")); modoBotoes("lados");
+  $("visor").classList.toggle("contrario", regra === "contrario");
+  $("lembrete").innerHTML = regra === "contrario" ? "🔁 Aperte o lado <b>CONTRÁRIO</b> da seta" : "➡ Aperte o <b>mesmo lado</b> da seta";
+  const dirs = lados(pratica ? CONTRARIO.pratica : CONTRARIO.ensaiosPorBloco);
+  await intervalo(800);
+  for (let i = 0; i < dirs.length; i++) {
+    const lado = dirs[i], certo = regra === "igual" ? lado : (lado === "esq" ? "dir" : "esq");
+    const r = await apresentarEnsaio({ estimulo: lado, janelaMs: CONTRARIO.janelaMs });
+    const correto = r.resposta === certo;
+    registrar({ tarefa: "contrario", bloco: regra, pratica, n: i + 1, tipo: regra, estimulo: lado, resposta: r.resposta || "", correto, rt: r.tr, invalido: r.interrompido });
+    if (correto) ganharEstrela();
+    if (pratica) feedback(correto ? "Isso! 🎯" : r.resposta ? (regra === "contrario" ? "Ao contrário! 🔁" : "Siga a seta! ➡") : "Pode apertar! ⚡", correto);
+    else if (!correto && r.resposta) som.ops();
+    await intervalo(entre(...CONTRARIO.intervalo) + (pratica ? 500 : 0));
+  }
+  esconder($("arena")); $("visor").classList.remove("contrario");
+}
+
+/* =====================================================================
+   9. PSICOEDUCAÇÃO (TCC): o freio do cérebro e o semáforo Pare-Pense-Faça
+   ===================================================================== */
+async function psicoeducacao() {
+  $("hudFase").textContent = "🧠 Base Estelar · O segredo do freio";
+  await dialogo("🧠 O freio do cérebro", "Sabia que o seu cérebro tem um <b>acelerador</b> e um <b>freio</b>, igual a um foguete? O acelerador é a vontade de fazer as coisas <b>agora</b>. O freio é a parte que diz: <b>“espera aí, deixa eu pensar!”</b>");
+  await dialogo("🛑 Você usou o freio!", "No treino, você usou o freio quando o <b>meteoro</b> apareceu, quando o <b>alarme</b> tocou e no <b>Planeta ao Contrário</b>. Ninguém acerta todas: errar faz parte do treino!");
+  await dialogo("💪 O freio fica mais forte", "O freio funciona como um músculo: quanto mais a gente treina, mais forte ele fica. E ele ajuda muito no dia a dia: na escola, nos jogos, com os amigos e em casa.");
+  // Semáforo interativo
+  const luzes = [
+    ["vermelho", "🔴 PARE", "Respire fundo e conte até 3 antes de agir."],
+    ["amarelo", "🟡 PENSE", "Quais são as minhas opções? O que acontece depois de cada uma?"],
+    ["verde", "🟢 FAÇA", "Escolha a melhor opção e coloque em ação!"],
+  ];
+  const abertas = new Set();
+  await dialogo("🚦 O Semáforo do Cadete", "Quando o acelerador quiser disparar, use o semáforo. Toque em cada luz para descobrir:" +
+    `<div class="semaforo">${luzes.map((l, k) => `<button class="luz ${l[0]}" data-k="${k}"><span class="bola"></span>${l[1]}<small>Toque para descobrir</small></button>`).join("")}</div>`,
+    { botao: "Entendi! ➜", habilitado: false, aoAbrir: () => {
+      document.querySelectorAll(".luz").forEach(b => b.onclick = () => {
+        const k = +b.dataset.k; som.clique(); b.classList.add("aberta"); b.querySelector("small").textContent = luzes[k][2];
+        falar(luzes[k][1] + ". " + luzes[k][2]); abertas.add(k);
+        if (abertas.size === 3) $("dlgBtn").disabled = false;
+      });
+    } });
+  // Situações do dia a dia
+  const situacoes = [
+    { t: "📚 Na sala de aula", s: "Você sabe a resposta e está louco para falar, mas a professora ainda está explicando.",
+      o: [["Grito a resposta na hora, bem alto.", false, "Esse é o acelerador falando! Vamos usar o semáforo?"],
+          ["Levanto a mão e espero a minha vez.", true, "Isso! Você parou, pensou e esperou a vez. Freio perfeito! 🛑"],
+          ["Desisto e não falo mais nada.", false, "Hmm, não precisa desistir! Dá para esperar e depois falar."]] },
+    { t: "⚽ No recreio", s: "Um colega esbarra em você na fila e você fica com muita raiva.",
+      o: [["Empurro ele de volta, mais forte.", false, "O acelerador quis agir rápido demais. Que tal o semáforo?"],
+          ["Respiro, conto até 3 e pergunto se foi sem querer.", true, "Muito bem! Parar e pensar evita uma briga. 🚦"],
+          ["Fico quieto, mas penso nisso o dia todo.", false, "Dá para fazer melhor: depois de respirar, você pode conversar."]] },
+    { t: "🎮 Em casa", s: "Acabou o tempo do videogame, mas você queria jogar só mais uma partida.",
+      o: [["Desligo, e peço para combinar mais tempo outro dia.", true, "Excelente! Você usou o freio e ainda encontrou uma boa solução. 🌟"],
+          ["Continuo jogando escondido.", false, "Essa é a vontade do agora falando alto. Vamos pensar nas consequências?"],
+          ["Jogo o controle longe.", false, "A raiva acelerou demais! Primeiro PARE e respire."]] },
+  ];
+  for (const sit of situacoes) {
+    await dialogo(sit.t, `${sit.s}<br><b>O que o freio faria?</b><div class="opcoes-sit">${sit.o.map((o, k) => `<button class="op-sit" data-k="${k}">${o[0]}</button>`).join("")}</div><div id="retornoSit" style="margin-top:10px;font-weight:800"></div>`,
+      { botao: "Próximo ➜", habilitado: false, aoAbrir: () => {
+        document.querySelectorAll(".op-sit").forEach(b => b.onclick = () => {
+          const o = sit.o[+b.dataset.k]; som.clique();
+          b.classList.add(o[1] ? "certa" : "tente"); $("retornoSit").textContent = o[2]; falar(o[2]);
+          if (o[1]) { $("dlgBtn").disabled = false; ganharEstrela(); document.querySelectorAll(".op-sit").forEach(x => x.disabled = true); }
+        });
+      } });
+  }
+  await dialogo("🚀 Respiração do Foguete", "Um jeito ótimo de acionar o <b>PARE</b> é a Respiração do Foguete: inspire devagar enquanto o foguete sobe, e solte o ar devagar enquanto ele pousa. Vamos fazer 3 vezes juntos?", { botao: "Decolar 🚀" });
+  await respiracao();
+  sessao.psicoeducacao = true; salvarSessao();
+}
+async function respiracao() {
+  mostrar($("respiracao"));
+  const f = $("foguete");
+  const etapas = [["Inspire pelo nariz… o foguete sobe 🌬️", "Inspire", 4, -140], ["Segure um pouquinho…", "Segure", 2, -140], ["Solte devagar pela boca… o foguete pousa 💨", "Solte devagar", 5, 0]];
+  for (let r = 0; r < 3; r++) {
+    for (const [txt, fala, dur, y] of etapas) {
+      while (pausado || painelAberto) await espera(150);
+      $("respRodada").textContent = `Rodada ${r + 1} de 3`; $("respTxt").textContent = txt; falar(fala);
+      f.style.transitionDuration = dur + "s"; f.style.transform = `translateY(${y}px)`;
+      for (let s = dur; s > 0; s--) { $("respConta").textContent = s; await espera(1000); }
+    }
+  }
+  esconder($("respiracao"));
+}
+
+/* =====================================================================
+   10. JORNADA COMPLETA
+   ===================================================================== */
+async function jornada() {
+  await dialogo(`Olá, cadete ${sessao.nome}! 🤖`, "Eu sou o <b>Bip</b>, o robô instrutor da Academia Estelar. Hoje você vai fazer <b>3 missões</b> para treinar o <b>freio</b> do seu foguete: saber a hora de agir e a hora de parar.");
+  await dialogo("Como funciona", "Em cada missão tem um treino rápido antes, para você aprender. Cada acerto vale uma ⭐. Se precisar de um descanso, aperte o <b>⏸</b> no canto. Preparado? Vamos decolar!", { botao: "Decolar! 🚀" });
+  await missaoGoNoGo();
+  await dialogo("Missão 1 concluída! 🌠", "Você capturou muitos cristais e freou nos meteoros. Próxima parada: o radar da estação!");
+  await missaoPare();
+  await dialogo("Missão 2 concluída! 📡", "Você reagiu ao alarme como um piloto de verdade. Agora vamos visitar um planeta muito esquisito…");
+  await missaoContrario();
+  sessao.concluida = true; salvarSessao();
+  await dialogo("Missões concluídas! 🏆", `Parabéns, cadete <b>${esc(sessao.nome)}</b>! Você completou as 3 missões. Antes do certificado, vou te contar o segredo do freio.`);
+  await psicoeducacao();
+  $("hudFase").textContent = "🏅 Formatura";
+  $("certNome").textContent = sessao.nome;
+  $("certTexto").textContent = `Completou as 3 missões da Academia Estelar, ganhou ${estrelas} estrelas e aprendeu a usar o freio do cérebro.`;
+  som.fase(); turbo = 1.5; mostrar($("telaFim"));
+}
+$("btnTchau").onclick = () => { som.clique(); $("certTexto").textContent = "Até a próxima missão! 👋"; $("btnTchau").disabled = true; };
+
+/* =====================================================================
+   11. PAUSA E SOM
+   ===================================================================== */
+$("btnPausa").onclick = () => {
+  som.clique(); calar(); pausado = true; mostrar($("pausa"));
+  if (ensaioAtivo) ensaioAtivo.interromper();     // o ensaio em andamento não entra no cálculo
+};
+$("btnContinuar").onclick = () => { som.clique(); pausado = false; esconder($("pausa")); };
+$("btnSom").onclick = () => { somLigado = !somLigado; $("btnSom").textContent = somLigado ? "🔊" : "🔇"; if (!somLigado) calar(); };
+
+/* =====================================================================
+   12. CÁLCULO DOS INDICADORES
+   ===================================================================== */
+const validos = (ens, tarefa) => ens.filter(e => e.tarefa === tarefa && !e.pratica && !e.invalido);
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+const arred = v => v === null || v === undefined || Number.isNaN(v) ? null : Math.round(v);
+function calcular(ens) {
+  // Go/No-Go
+  const g = validos(ens, "gonogo"), go = g.filter(e => e.tipo === "go"), nogo = g.filter(e => e.tipo === "nogo");
+  const trGo = go.filter(e => e.correto && e.rt >= ANTECIPACAO_MS).map(e => e.rt);
+  const gonogo = {
+    n: g.length, nGo: go.length, nNoGo: nogo.length,
+    acertosGo: go.filter(e => e.correto).length,
+    omissoes: go.filter(e => !e.correto).length,
+    comissoes: nogo.filter(e => !e.correto).length,
+    antecipacoes: g.filter(e => e.rt !== null && e.rt < ANTECIPACAO_MS).length,
+    trMedio: arred(media(trGo)), trDP: arred(dp(trGo)),
+    trComissao: arred(media(nogo.filter(e => !e.correto && e.rt !== null).map(e => e.rt))),
+  };
+  gonogo.cv = gonogo.trMedio && gonogo.trDP ? Math.round(gonogo.trDP / gonogo.trMedio * 100) / 100 : null;
+  // Sinal de Pare
+  const p = validos(ens, "pare"), pGo = p.filter(e => e.tipo === "go"), pStop = p.filter(e => e.tipo === "pare");
+  const trGoP = pGo.filter(e => e.correto).map(e => e.rt);
+  const pResp = pStop.length ? pStop.filter(e => !e.correto).length / pStop.length : null;
+  const ssdMedio = media(pStop.map(e => e.ssd));
+  // SSRT pelo método de integração: TR go ordenados (omissões = janela), pega o enésimo
+  let ssrt = null;
+  if (pStop.length >= 6 && pGo.length >= 10 && pResp !== null && pResp > 0 && pResp < 1) {
+    const trs = pGo.map(e => e.resposta ? e.rt : PARE.janelaMs).sort((a, b) => a - b);
+    const idxN = Math.min(trs.length - 1, Math.max(0, Math.ceil(pResp * trs.length) - 1));
+    ssrt = arred(trs[idxN] - ssdMedio);
+  }
+  const pare = {
+    nGo: pGo.length, nPare: pStop.length,
+    acertosGo: pGo.filter(e => e.correto).length,
+    omissoes: pGo.filter(e => !e.resposta).length,
+    errosDirecao: pGo.filter(e => e.resposta && !e.correto).length,
+    trGo: arred(media(trGoP)), trGoMediana: arred(mediana(trGoP)),
+    trFalhaPare: arred(media(pStop.filter(e => !e.correto).map(e => e.rt))),
+    paradasOk: pStop.filter(e => e.correto).length,
+    pResp, ssdMedio: arred(ssdMedio), ssrt,
+  };
+  // Inversão de regra
+  const c = validos(ens, "contrario"), cA = c.filter(e => e.bloco === "igual"), cB = c.filter(e => e.bloco === "contrario");
+  const trA = cA.filter(e => e.correto).map(e => e.rt), trB = cB.filter(e => e.correto).map(e => e.rt);
+  const contrario = {
+    nA: cA.length, nB: cB.length,
+    acertosA: cA.filter(e => e.correto).length, acertosB: cB.filter(e => e.correto).length,
+    errosB: cB.filter(e => e.resposta && !e.correto).length,
+    semRespB: cB.filter(e => !e.resposta).length,
+    trA: arred(media(trA)), trB: arred(media(trB)),
+  };
+  contrario.custoTR = contrario.trA !== null && contrario.trB !== null ? contrario.trB - contrario.trA : null;
+  contrario.custoAcuracia = cA.length && cB.length ? Math.round((pct(contrario.acertosA, cA.length) - pct(contrario.acertosB, cB.length)) * 10) / 10 : null;
+  return { gonogo, pare, contrario, invalidos: ens.filter(e => e.invalido).length };
+}
+
+/* =====================================================================
+   13. PAINEL DA PSICÓLOGA
+   ===================================================================== */
+let pausaAntesPainel = false, regVisto = null;
+function abrirPin() {
+  if (painelAberto || !$("modalPin").classList.contains("oculto")) return;
+  pausaAntesPainel = pausado; pausado = true; calar();
+  if (ensaioAtivo) ensaioAtivo.interromper();
+  $("inPin").value = ""; $("pinErro").textContent = "";
+  mostrar($("modalPin")); setTimeout(() => $("inPin").focus(), 50);
+}
+function fecharPin() { esconder($("modalPin")); pausado = pausaAntesPainel; }
+$("btnPinCancelar").onclick = fecharPin;
+$("btnPinOk").onclick = () => {
+  if ($("inPin").value === PIN_PSICOLOGA) { esconder($("modalPin")); abrirPainel(); }
+  else $("pinErro").textContent = "PIN incorreto.";
+};
+$("inPin").addEventListener("keydown", e => { if (e.key === "Enter") $("btnPinOk").click(); if (e.key === "Escape") fecharPin(); });
+addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && (e.key === "P" || e.key === "p")) { e.preventDefault(); abrirPin(); } });
+let toquesLogo = [];
+$("logo").addEventListener("click", () => {
+  const agora = Date.now(); toquesLogo = toquesLogo.filter(t => agora - t < 3000); toquesLogo.push(agora);
+  if (toquesLogo.length >= 5) { toquesLogo = []; abrirPin(); }
+});
+
+const dataBR = d => d ? d.split("-").reverse().join("/") : "—";
+const fmt = (v, suf = "") => v === null || v === undefined ? "—" : v + suf;
+const fmtPct = (a, b) => b ? `${a}/${b} (${pct(a, b)}%)` : "—";
+const registroAtual = () => registroDaSessao();
+function abrirPainel() {
+  painelAberto = true;
+  mostrarRegistro(registroAtual());
+  mostrar($("painel")); $("painel").scrollTop = 0;
+}
+function linha(rotulo, valor, explica = "") { return `<tr><td>${rotulo}${explica ? `<br><small style="color:#666">${explica}</small>` : ""}</td><td class="num"><b>${valor}</b></td></tr>`; }
+function mostrarRegistro(reg) {
+  regVisto = reg;
+  const atual = reg.id === sessao.id;
+  $("inNomePainel").value = reg.nome || ""; $("inData").value = reg.data || hoje();
+  $("painelVendo").textContent = atual
+    ? (reg.nome ? `Aplicação atual: ${reg.nome} (${reg.concluida ? "missões concluídas" : "em andamento neste jogo"})` : "Aplicação atual: a criança ainda não escreveu o nome")
+    : `Aplicação salva: ${reg.nome || "sem nome"} · ${dataBR(reg.data)}`;
+  $("btnVoltarAtual").classList.toggle("oculto", atual);
+  const m = calcular(reg.ensaios || []);
+  const avisos = [];
+  if (falhaAoSalvar) avisos.push("⚠️ O navegador não permitiu salvar os resultados. Exporte o CSV antes de fechar o jogo.");
+  if (!reg.concluida) avisos.push("Atenção: a aplicação não foi concluída. Os indicadores abaixo são parciais.");
+  if (m.invalidos) avisos.push(`${m.invalidos} ensaio(s) interrompido(s) por pausa ou pelo painel foram excluídos dos cálculos.`);
+  $("painelAvisos").innerHTML = avisos.map(a => `<p class="aviso-incompleto">${a}</p>`).join("");
+  const g = m.gonogo, p = m.pare, c = m.contrario;
+  $("painelResultados").innerHTML = `
+    <h3>Missão 1 · Chuva de Cristais (Go/No-Go)</h3>
+    <p class="explica">Cristal (go) exige resposta; meteoro (no-go) exige inibir. Erros de comissão são o principal indicador de impulsividade motora; omissões e variabilidade do TR se relacionam com atenção sustentada.</p>
+    <table>${linha("Ensaios válidos (go / no-go)", `${g.nGo} / ${g.nNoGo}`)}
+      ${linha("Erros de comissão (apertou no meteoro)", fmtPct(g.comissoes, g.nNoGo), "Falhas de inibição")}
+      ${linha("Omissões (não apertou no cristal)", fmtPct(g.omissoes, g.nGo))}
+      ${linha("Acertos go", fmtPct(g.acertosGo, g.nGo))}
+      ${linha("TR médio nos acertos go", fmt(g.trMedio, " ms"))}
+      ${linha("DP do TR / coeficiente de variação", `${fmt(g.trDP, " ms")} / ${fmt(g.cv)}`, "Variabilidade alta pode indicar oscilação da atenção")}
+      ${linha("TR médio nos erros de comissão", fmt(g.trComissao, " ms"))}
+      ${linha(`Antecipações (TR < ${ANTECIPACAO_MS} ms)`, fmt(g.antecipacoes))}</table>
+    <h3>Missão 2 · Alarme do Radar (Sinal de Pare)</h3>
+    <p class="explica">O atraso do alarme (SSD) se ajusta em degraus de ${PARE.ssdPasso} ms para que a criança consiga parar em cerca de metade das vezes. O SSRT estima quanto tempo ela precisa para frear uma ação já iniciada (menor = freio mais rápido). Com poucos ensaios, trate o SSRT como estimativa aproximada.</p>
+    <table>${linha("Ensaios válidos (go / pare)", `${p.nGo} / ${p.nPare}`)}
+      ${linha("Paradas bem-sucedidas", fmtPct(p.paradasOk, p.nPare), "O ideal do procedimento é ficar perto de 50%")}
+      ${linha("Acertos go", fmtPct(p.acertosGo, p.nGo))}
+      ${linha("Omissões go / erros de direção", `${fmt(p.omissoes)} / ${fmt(p.errosDirecao)}`)}
+      ${linha("TR go médio / mediana", `${fmt(p.trGo, " ms")} / ${fmt(p.trGoMediana, " ms")}`)}
+      ${linha("TR nas falhas de parada", fmt(p.trFalhaPare, " ms"), "Costuma ser menor que o TR go")}
+      ${linha("SSD médio", fmt(p.ssdMedio, " ms"))}
+      ${linha("SSRT estimado (método de integração)", fmt(p.ssrt, " ms"), p.ssrt === null ? "Não calculado: poucos ensaios ou 0%/100% de paradas" : "")}</table>
+    <h3>Missão 3 · Planeta ao Contrário (inversão de regra)</h3>
+    <p class="explica">Bloco A: responder para o mesmo lado da seta. Bloco B: responder para o lado oposto, inibindo a resposta automática. O custo é a diferença entre os blocos.</p>
+    <table><tr><th></th><th>Bloco A (mesmo lado)</th><th>Bloco B (contrário)</th></tr>
+      <tr><td>Acertos</td><td class="num">${fmtPct(c.acertosA, c.nA)}</td><td class="num">${fmtPct(c.acertosB, c.nB)}</td></tr>
+      <tr><td>TR médio nos acertos</td><td class="num">${fmt(c.trA, " ms")}</td><td class="num">${fmt(c.trB, " ms")}</td></tr>
+      <tr><td>Erros (apertou o lado da seta) / sem resposta</td><td class="num">—</td><td class="num">${fmt(c.errosB)} / ${fmt(c.semRespB)}</td></tr>
+      <tr><th>Custo da inversão</th><th colspan="2">TR: ${fmt(c.custoTR, " ms")} · Acurácia: ${fmt(c.custoAcuracia, " pontos percentuais")}</th></tr></table>
+    <h3>Engajamento</h3>
+    <table>${linha("Estrelas ganhas", fmt(reg.estrelas))}${linha("Psicoeducação concluída", reg.psicoeducacao ? "Sim" : "Não")}</table>`;
+  renderHistorico();
+}
+function editarCampoPainel(campo, valor) {
+  if (!regVisto) return;
+  regVisto[campo] = valor;
+  if (regVisto.id === sessao.id) { sessao[campo] = valor; salvarSessao(); }
+  else atualizarRegistro(regVisto.id, { [campo]: valor });
+  mostrarRegistro(regVisto);
+}
+$("inNomePainel").addEventListener("change", () => editarCampoPainel("nome", $("inNomePainel").value.trim().replace(/\s+/g, " ")));
+$("inData").addEventListener("change", () => editarCampoPainel("data", $("inData").value || hoje()));
+$("btnVoltarAtual").onclick = () => { mostrarRegistro(registroAtual()); $("painel").scrollTop = 0; };
+$("btnFecharPainel").onclick = () => { esconder($("painel")); painelAberto = false; pausado = pausaAntesPainel; };
+$("btnImprimir").onclick = () => window.print();
+
+function renderHistorico(msg = "") {
+  const lista = lerBD().sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
+  if (!lista.length) $("tabHistorico").innerHTML = `<tr><td class="historico-vazio">Nenhuma aplicação salva ainda. O salvamento começa quando a criança escreve o nome.</td></tr>`;
+  else {
+    let h = "<tr><th>Nome</th><th>Data</th><th>Comissões Go/No-Go</th><th>Paradas</th><th>Custo inversão</th><th>Situação</th><th>Ações</th></tr>";
+    lista.forEach(reg => {
+      const m = calcular(reg.ensaios || []), atual = reg.id === sessao.id, vendo = regVisto && reg.id === regVisto.id;
+      h += `<tr class="${atual ? "atual" : ""}"><td><b>${esc(reg.nome || "sem nome")}</b>${atual ? " <small>(jogo atual)</small>" : ""}</td><td>${dataBR(reg.data)}</td>` +
+        `<td>${fmtPct(m.gonogo.comissoes, m.gonogo.nNoGo)}</td><td>${fmtPct(m.pare.paradasOk, m.pare.nPare)}</td><td>${fmt(m.contrario.custoTR, " ms")}</td>` +
+        `<td>${reg.concluida ? "Concluída" : "Incompleta"}</td>` +
+        `<td><button class="btn btn-peq" data-acao="ver" data-id="${esc(reg.id)}"${vendo ? " disabled" : ""}>${vendo ? "Aberta" : "Ver"}</button>` +
+        `<button class="btn btn-sec btn-peq" data-acao="csv" data-id="${esc(reg.id)}">CSV</button>` +
+        `<button class="btn btn-sec btn-peq" data-acao="excluir" data-id="${esc(reg.id)}">Excluir</button></td></tr>`;
+    });
+    $("tabHistorico").innerHTML = h;
+  }
+  $("histMsg").textContent = msg;
+}
+$("tabHistorico").addEventListener("click", e => {
+  const b = e.target.closest("button[data-acao]"); if (!b) return;
+  const id = b.dataset.id, reg = lerBD().find(x => x.id === id); if (!reg) return;
+  if (b.dataset.acao === "ver") { mostrarRegistro(id === sessao.id ? registroAtual() : reg); $("painel").scrollTop = 0; }
+  else if (b.dataset.acao === "csv") baixarCSV(reg);
+  else if (b.dataset.acao === "excluir") {
+    if (!confirm(`Excluir a aplicação de ${reg.nome || "sem nome"} (${dataBR(reg.data)})?\nIsso não pode ser desfeito.`)) return;
+    gravarBD(lerBD().filter(x => x.id !== id));
+    if (regVisto && regVisto.id === id && id !== sessao.id) mostrarRegistro(registroAtual());
+    renderHistorico("Aplicação excluída.");
+  }
+});
+
+/* ---------- Exportações ---------- */
+function baixar(nome, conteudo, tipo) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+const paraCSV = linhas => "﻿" + linhas.map(l => l.map(q).join(";")).join("\r\n");
+const nomeArq = s => (s || "paciente").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "") || "paciente";
+const NOME_TAREFA = { gonogo: "Go/No-Go", pare: "Sinal de Pare", contrario: "Inversão de regra" };
+function resumoLinhas(m) {
+  const g = m.gonogo, p = m.pare, c = m.contrario;
+  return [
+    ["Go/No-Go", "Comissões (no-go)", g.comissoes, g.nNoGo, pct(g.comissoes, g.nNoGo)],
+    ["Go/No-Go", "Omissões (go)", g.omissoes, g.nGo, pct(g.omissoes, g.nGo)],
+    ["Go/No-Go", "TR médio go (ms)", g.trMedio], ["Go/No-Go", "DP TR go (ms)", g.trDP], ["Go/No-Go", "Coef. variação TR", g.cv],
+    ["Go/No-Go", "TR médio comissões (ms)", g.trComissao], ["Go/No-Go", "Antecipações", g.antecipacoes],
+    ["Sinal de Pare", "Paradas bem-sucedidas", p.paradasOk, p.nPare, pct(p.paradasOk, p.nPare)],
+    ["Sinal de Pare", "Acertos go", p.acertosGo, p.nGo, pct(p.acertosGo, p.nGo)],
+    ["Sinal de Pare", "Omissões go", p.omissoes], ["Sinal de Pare", "Erros de direção", p.errosDirecao],
+    ["Sinal de Pare", "TR go médio (ms)", p.trGo], ["Sinal de Pare", "TR go mediana (ms)", p.trGoMediana],
+    ["Sinal de Pare", "TR falhas de parada (ms)", p.trFalhaPare], ["Sinal de Pare", "SSD médio (ms)", p.ssdMedio], ["Sinal de Pare", "SSRT estimado (ms)", p.ssrt],
+    ["Inversão de regra", "Acertos bloco A", c.acertosA, c.nA, pct(c.acertosA, c.nA)],
+    ["Inversão de regra", "Acertos bloco B", c.acertosB, c.nB, pct(c.acertosB, c.nB)],
+    ["Inversão de regra", "TR médio A (ms)", c.trA], ["Inversão de regra", "TR médio B (ms)", c.trB],
+    ["Inversão de regra", "Custo TR (ms)", c.custoTR], ["Inversão de regra", "Custo acurácia (p.p.)", c.custoAcuracia],
+  ];
+}
+function baixarCSV(reg) {
+  const m = calcular(reg.ensaios || []);
+  const linhas = [
+    ["Instrumento", "Academia Estelar - tarefas de controle inibitório (jogo, sem normas)"], ["Nome da criança", reg.nome], ["Data", dataBR(reg.data)],
+    ["Situação", reg.concluida ? "Missões concluídas" : "Incompleta"], ["Psicoeducação concluída", reg.psicoeducacao ? "Sim" : "Não"],
+    ["Aviso", "Indicadores de desempenho; não constitui diagnóstico"], [],
+    ["Tarefa", "Indicador", "Valor", "Total", "%"], ...resumoLinhas(m), [],
+    ["Tarefa", "Bloco", "Prática", "Ensaio", "Tipo", "Estímulo", "SSD (ms)", "Resposta", "Correto", "TR (ms)", "Interrompido"],
+    ...(reg.ensaios || []).map(e => [NOME_TAREFA[e.tarefa], e.bloco || "", e.pratica ? "Sim" : "Não", e.n, e.tipo, e.estimulo, e.ssd ?? "", e.resposta, e.correto ? "Sim" : "Não", e.rt ?? "", e.invalido ? "Sim" : ""]),
+  ];
+  baixar(`ControleInibitorio_${nomeArq(reg.nome)}_${reg.data || hoje()}.csv`, paraCSV(linhas), "text/csv;charset=utf-8");
+}
+$("btnCSV").onclick = () => { if (regVisto) baixarCSV(regVisto); };
+$("btnCSVTodos").onclick = () => {
+  const lista = lerBD().sort((a, b) => (a.inicio || "").localeCompare(b.inicio || ""));
+  if (!lista.length) { renderHistorico("Não há aplicações salvas para exportar."); return; }
+  const cab = resumoLinhas(calcular([])).map(l => `${l[0]}: ${l[1]}`);
+  const linhas = [["Nome", "Data", "Situação", ...cab], ...lista.map(reg => {
+    const r = resumoLinhas(calcular(reg.ensaios || []));
+    return [reg.nome, dataBR(reg.data), reg.concluida ? "Concluída" : "Incompleta", ...r.map(l => l[4] !== undefined ? l[4] : l[2])];
+  })];
+  baixar(`ControleInibitorio_todas_${hoje()}.csv`, paraCSV(linhas), "text/csv;charset=utf-8");
+};
+$("btnBackup").onclick = () => baixar(`ControleInibitorio_backup_${hoje()}.json`,
+  JSON.stringify({ app: "controle-inibitorio-academia-estelar", versao: 1, exportadoEm: new Date().toISOString(), aplicacoes: lerBD() }, null, 2), "application/json");
+$("btnRestaurar").onclick = () => { $("inBackup").value = ""; $("inBackup").click(); };
+$("inBackup").addEventListener("change", async () => {
+  const arq = $("inBackup").files[0]; if (!arq) return;
+  try {
+    const dados = JSON.parse(await arq.text());
+    const novas = (Array.isArray(dados) ? dados : dados.aplicacoes || []).filter(r => r && typeof r.id === "string" && Array.isArray(r.ensaios));
+    const l = lerBD(); let add = 0, upd = 0;
+    novas.forEach(r => {
+      r.ensaios = r.ensaios.filter(e => e && NOME_TAREFA[e.tarefa]);
+      const i = l.findIndex(x => x.id === r.id);
+      if (i < 0) { l.push(r); add++; } else if ((r.atualizado || "") > (l[i].atualizado || "")) { l[i] = r; upd++; }
+    });
+    if (!gravarBD(l)) throw new Error("sem espaço");
+    renderHistorico(`Backup restaurado: ${add} aplicação(ões) adicionada(s), ${upd} atualizada(s).`);
+  } catch { renderHistorico("Não foi possível ler este arquivo. Escolha um backup gerado pelo botão 💾 Fazer backup."); }
+});
+$("btnNovaAplicacao").onclick = () => {
+  const aviso = sessao.nome && sessao.ensaios.length
+    ? `Iniciar uma nova aplicação?\nA aplicação de ${sessao.nome} já está salva e continua no histórico.` : "Iniciar uma nova aplicação?";
+  if (!confirm(aviso)) return;
+  salvarSessao(); saindo = true; location.reload();
+};
+addEventListener("beforeunload", e => {
+  if (saindo || !sessao.ensaios.length) return;
+  salvarSessao();
+  if (!sessao.psicoeducacao) { e.preventDefault(); e.returnValue = ""; }
+});
+</script>
+</body>
+</html>

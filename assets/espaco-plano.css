@@ -1,0 +1,39 @@
+/* =====================================================================
+   VISUAL PLANO DO ESPAÇO (Academia Estelar e Psicoeducação do foguete)
+   Troca brilhos, degradês e reflexos por cores chapadas e sombras sólidas,
+   no mesmo estilo de ilustração dos outros jogos da coleção.
+   Carregado depois do estilo de cada jogo, por isso sobrescreve.
+   ===================================================================== */
+:root{--fundo:#1b2256;--painel:#27317a;--borda:#3d4aa3;--ciano:#5ce1ff;--ciano-esc:#2a9fd0;--ouro:#ffd166;--texto:#f4f6ff;--sub:#b9c3f0;--vermelho:#ff6b7d;--verde:#4fd98a;--roxo:#b48cff}
+
+/* Planetas chapados, com sombra em meia-lua */
+.planeta{position:fixed;border-radius:50%;z-index:0;pointer-events:none}
+.planeta.p1{width:340px;height:340px;right:-110px;bottom:-120px;background:#ff8fb8!important;box-shadow:inset -46px -34px 0 #e2679a!important}
+.planeta.p2{width:120px;height:120px;left:6%;top:14%;background:#5ccfff!important;box-shadow:inset -18px -14px 0 #2f9fd6!important}
+.planeta.p2::after{content:"";position:absolute;left:-30%;top:42%;width:160%;height:16%;border-radius:50%;border:5px solid #ffd166;transform:rotate(-14deg)}
+
+/* Títulos: branco sólido com sombra chapada (sem texto em degradê) */
+.titulo,.titulo.grande{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;
+  filter:none!important;text-shadow:0 6px 0 #e2679a,0 12px 0 rgba(0,0,0,.22)!important}
+
+/* Painéis e cartões: cor sólida e sombra dura, sem desfoque */
+.card,.fala .balao,.cartao,.certificado{background:var(--painel)!important;backdrop-filter:none!important;box-shadow:0 10px 0 rgba(0,0,0,.25)!important}
+.fala .balao::before{border-right-color:var(--painel)!important}
+.cartao.aberto{box-shadow:0 10px 0 rgba(0,0,0,.25)!important}
+.certificado{border-color:var(--ouro)!important}
+
+/* Botões chapados */
+.btn{background:var(--ciano)!important;color:#0b2447!important;box-shadow:0 6px 0 var(--ciano-esc)!important}
+.btn:active{box-shadow:0 2px 0 var(--ciano-esc)!important}
+.btn-sec{background:rgba(255,255,255,.1)!important;color:var(--texto)!important;box-shadow:0 5px 0 rgba(0,0,0,.25)!important}
+
+/* Visor, respiração e luzes sem brilho */
+#visor{background:#222b6c!important;box-shadow:0 12px 0 rgba(0,0,0,.25)!important}
+#visor.contrario{box-shadow:0 0 0 8px rgba(180,140,255,.35),0 12px 0 rgba(0,0,0,.25)!important}
+#visor.alarme{box-shadow:0 0 0 10px rgba(255,107,125,.45),0 12px 0 rgba(0,0,0,.25)!important}
+#estimulo svg{filter:none!important}
+#foguete{filter:none!important}
+.resp-bola{background:#5ccfff!important;box-shadow:0 0 0 18px rgba(92,207,255,.25)!important}
+.luz.aberta .bola{box-shadow:0 0 0 8px rgba(255,255,255,.15)!important}
+.ilustra,.fala .guia{filter:drop-shadow(0 10px 0 rgba(0,0,0,.25))!important}
+input,select,textarea{font-family:inherit}
