@@ -42,6 +42,15 @@ const CORES = ["#ff7a59", "#2bb3a3", "#7b8cff", "#ffb020", "#e85d9a", "#4caf50",
 const CHAVE_BD = "sessoes-psicoeducacao:" + J.id;
 const PERS = window.PERSONAGENS || {};
 const MARCA = window.MARCA || { nome: "Jogos Terapêuticos", html: () => "" };
+/* Textos fixos do motor; cada jogo pode trocar em J.textos (ex.: versão para adolescentes) */
+const TX = Object.assign({
+  mapaInicio: "Nosso mapa", mapaProx: "Próxima parada!", respInicio: "Vamos respirar juntos?", respFim: "Muito bem! 👏",
+  isso: "Isso mesmo!", quase: "Quase!", chacalDiria: "O Chacal diria:", montarVazio: "A Girafa vai montar a frase aqui…",
+  montarFim: "Frase de Girafa completa! 🦒💚", dicaChacal: "Hmm… isso parece o Chacal falando. Tenta outra!",
+  fase: "Fase", missao: "🎯 Missão da semana:", nuvemVazia: "As palavras vão aparecer aqui 💬",
+}, J.textos || {});
+const CHACAL = J.chacal || PERS.chacal || "🐺", GIRAFA = J.girafa || PERS.gigi || "🦒";
+if (J.classe) document.body.classList.add(...J.classe.split(" "));
 
 /* ---------- Estrutura da página ---------- */
 const parteUrl = Math.min(J.partes.length, Math.max(1, parseInt(new URLSearchParams(location.search).get("parte"), 10) || 1)) - 1;
@@ -192,7 +201,7 @@ mostrarHistorico();
 function hud(t) {
   if (t.tipo === "capa") return "";
   const f = faseDe(t);
-  return `<div class="hud"><div class="fase"><small>${f.emo}</small>${f.numero ? `Fase ${f.numero} · ` : ""}${esc(f.nome)}</div><div class="estrelas">⭐ ${estrelas.size}</div></div>`;
+  return `<div class="hud"><div class="fase"><small>${f.emo}</small>${f.numero ? `${TX.fase} ${f.numero} · ` : ""}${esc(f.nome)}</div><div class="estrelas">⭐ ${estrelas.size}</div></div>`;
 }
 const termoBotoes = (v, classe) => Array.from({ length: 11 }, (_, n) =>
   `<button data-n="${n}" class="${v !== undefined && n <= v ? "ativo" : ""}${v === n ? " marcado" : ""}" style="height:${classe === "mini" ? 70 + n * 15 : 90 + n * 30}px;background:${corNota(n)}">${n}</button>`).join("");
@@ -221,7 +230,7 @@ const R = {
     const l = dado();
     return `<h2 class="titulo">${t.titulo}</h2><p class="texto" style="font-size:38px">${t.pergunta}</p>
       <div class="nuvem">${l.length ? l.map((p, k) => `<span data-k="${k}" title="Clique para apagar" style="--cor:${CORES[k % CORES.length]};--tam:${[40, 48, 36, 44][k % 4]}px">${esc(p)}</span>`).join("")
-        : `<div class="vazia">As palavras vão aparecer aqui 💬</div>`}</div>
+        : `<div class="vazia">${TX.nuvemVazia}</div>`}</div>
       <div class="digitar"><input id="inTexto" maxlength="40" placeholder="Digite o que for dito e aperte Enter" autocomplete="off"><button id="btnAdd">+</button></div>`;
   },
   corpo: t => {
@@ -236,7 +245,7 @@ const R = {
   },
   rodada: t => {
     const it = t.itens[passo], r = dado()[passo];
-    const resp = r === undefined ? "" : (r === it.certo ? `<div class="explica ok">Isso mesmo! ${it.explica}</div>` : `<div class="explica nao">Quase! ${it.explica}</div>`);
+    const resp = r === undefined ? "" : (r === it.certo ? `<div class="explica ok">${TX.isso} ${it.explica}</div>` : `<div class="explica nao">${TX.quase} ${it.explica}</div>`);
     return `<h2 class="titulo">${t.titulo}</h2><div class="rodada-card"><div class="conta">${passo + 1} de ${t.itens.length}</div><div class="frase">${it.texto}</div></div>
       <div class="rodada-botoes">${t.botoes.map((b, k) => `<button data-k="${k}" class="${r === undefined ? "" : k === it.certo ? "certo" : k === r ? "errado" : ""}">${b}<span class="tecla">tecla ${k + 1}</span></button>`).join("")}</div>${resp || `<div class="explica"></div>`}`;
   },
@@ -264,11 +273,11 @@ const R = {
   montar: t => {
     const d = dado(), atual = parteAtual(t);
     return `<h2 class="titulo" style="font-size:46px;margin-bottom:4px">${t.titulo}</h2><p class="situacao" style="font-size:32px;margin-bottom:10px">${t.emo} ${t.situacao}</p>
-      <div class="chacal"><span class="emo">${PERS.chacal || "🐺"}</span>O Chacal diria: “${t.chacal}”</div>
+      <div class="chacal"><span class="emo">${CHACAL}</span>${TX.chacalDiria} “${t.chacal}”</div>
       <div class="montar">${t.partes.map((p, i) => `<div class="parte${d.escolhas[i] !== undefined ? " feita" : i === atual ? " atual" : ""}"><h4>${p.rotulo}</h4>${p.opcoes.map((o, k) =>
         `<button data-p="${i}" data-k="${k}" class="${d.escolhas[i] === k ? "certo" : (d.erros[i] || []).includes(k) ? "errado" : ""}">${i === atual ? `<b>${k + 1}.</b> ` : ""}${o.texto}</button>`).join("")}</div>`).join("")}</div>
-      <div class="frase-girafa"><span class="emo">${PERS.gigi || "🦒"}</span><span>${d.escolhas.some(x => x !== undefined) ? t.partes.map((p, i) => d.escolhas[i] !== undefined ? p.opcoes[d.escolhas[i]].texto : "…").join(" ") : "A Girafa vai montar a frase aqui…"}</span></div>
-      <div class="dica" id="dica">${atual === -1 ? "Frase de Girafa completa! 🦒💚" : ""}</div>`;
+      <div class="frase-girafa"><span class="emo">${GIRAFA}</span><span>${d.escolhas.some(x => x !== undefined) ? t.partes.map((p, i) => d.escolhas[i] !== undefined ? p.opcoes[d.escolhas[i]].texto : "…").join(" ") : TX.montarVazio}</span></div>
+      <div class="dica" id="dica">${atual === -1 ? TX.montarFim : ""}</div>`;
   },
   livre: t => {
     const d = dado();
@@ -279,13 +288,13 @@ const R = {
   mapa: t => {
     const ilhas = J.ilhas, pos = [[190, 360], [540, 170], [880, 370], [1220, 160]];
     const f = ilhas[t.agora - 1];
-    return `<h2 class="titulo">${t.agora === 1 ? "Nosso mapa" : "Próxima parada!"}</h2><p class="texto" style="font-size:38px">${f.emo} <b>${esc(f.nome)}</b></p>
+    return `<h2 class="titulo">${t.agora === 1 ? TX.mapaInicio : TX.mapaProx}</h2><p class="texto" style="font-size:38px">${f.emo} <b>${esc(f.nome)}</b></p>
       <div class="mapa"><svg viewBox="0 0 1400 560"><path class="trilha" d="M190 360 C 330 360, 380 170, 540 170 S 760 370, 880 370 S 1100 160, 1220 160"/></svg>
       ${ilhas.map((il, k) => `<div class="ilha${k + 1 < t.agora ? " feita" : k + 1 === t.agora ? " agora" : ""}" style="left:${pos[k][0]}px;top:${pos[k][1]}px"><div class="bola">${il.emo}</div><b>${k + 1}. ${esc(il.nome)}</b></div>`).join("")}</div>`;
   },
   insignia: t => { insignias.add(tela); return `<div class="insignia">${t.emo}</div><h2 class="titulo" style="margin-top:50px">${t.nome}</h2><p class="texto">${t.texto}</p>`; },
   respiracao: t => `<h2 class="titulo">${t.titulo}</h2><div class="resp-rodada" id="rRodada">Pressione ➡ para começar</div>
-      <div class="resp-area"><div class="resp-bola" id="rBola">${t.objeto}</div></div><div class="resp-txt" id="rTxt">Vamos respirar juntos?</div><div class="resp-conta" id="rConta"></div>`,
+      <div class="resp-area"><div class="resp-bola" id="rBola">${t.objeto}</div></div><div class="resp-txt" id="rTxt">${TX.respInicio}</div><div class="resp-conta" id="rConta"></div>`,
   final: t => {
     const ferr = escolhidas(t.ferramentas), missao = escolhidas(t.missao)[0];
     const ins = P.telas.filter((x, i) => x.tipo === "insignia" && insignias.has(i)).map(x => x.emo);
@@ -293,7 +302,7 @@ const R = {
       <p class="texto" style="font-size:36px">${paciente ? "" : "Você "}${t.texto}</p>
       <div class="linha-ins">${ins.join(" ")} <span style="font-size:44px;align-self:center">⭐ ${estrelas.size}</span></div>
       ${ferr.length ? `<div class="etiquetas">${ferr.map(f => `<span>${f.emo} ${f.nome}</span>`).join("")}</div>` : ""}
-      ${missao ? `<div class="missao-final">🎯 Missão da semana: ${missao.emo} ${missao.nome}</div>` : ""}</div>`;
+      ${missao ? `<div class="missao-final">${TX.missao} ${missao.emo} ${missao.nome}</div>` : ""}</div>`;
   },
 };
 function escolhidas(chave) { const i = telaDaChave(chave); if (i < 0) return []; return (estado[i] || []).map(k => P.telas[i].itens[k]); }
@@ -354,7 +363,7 @@ function escolherParte(p, k) {
   if (o.ok) { d.escolhas[p] = k; ganhar(tela + ":" + p); render(); if (parteAtual(t) === -1) confete(); }
   else {
     (d.erros[p] = d.erros[p] || []).includes(k) || d.erros[p].push(k);
-    render(); $("dica").innerHTML = (PERS.chacal || "🐺") + " " + esc(o.dica || "Hmm… isso parece o Chacal falando. Tenta outra!");
+    render(); $("dica").innerHTML = CHACAL + " " + esc(o.dica || TX.dicaChacal);
   }
 }
 
@@ -394,7 +403,7 @@ function iniciarRespiracao(t) {
     if (e >= t.etapas.length) { e = 0; r++; }
     if (r >= t.rodadas) {
       respTimer = null; t.__feita = true; ganhar(tela);
-      $("rTxt").textContent = "Muito bem! 👏"; $("rConta").textContent = ""; $("rRodada").textContent = "Pressione ➡ para continuar";
+      $("rTxt").textContent = TX.respFim; $("rConta").textContent = ""; $("rRodada").textContent = "Pressione ➡ para continuar";
       bola.style.transitionDuration = "1s"; bola.style.transform = "scale(1)"; return;
     }
     const [txt, dur, escala] = t.etapas[e++];

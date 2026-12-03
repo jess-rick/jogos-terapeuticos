@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modo Girafa · Comunicação Não Violenta para adolescentes</title>
+<link rel="stylesheet" href="assets/fontes/fontes.css">
+<link rel="stylesheet" href="motor-sessao.css">
+<script src="assets/marca.js"></script>
+<script src="assets/personagens.js"></script>
+<script src="assets/emoji.js"></script>
+<style>
+  /* Versão para adolescentes: fundo escuro, cores sóbrias, títulos sem fonte "fofa",
+     sem estrelas nem confete. As regras ficam presas à classe .teen do body. */
+  :root{--fundo1:#151a2d;--fundo2:#1d2340;--mancha1:#3cc8b4;--mancha2:#ff8a65;--mancha3:#7b8cff;
+        --primaria:#3cc8b4;--primaria-esc:#239c8b;--secundaria:#ff8a65;--destaque:#ffd27a;
+        --texto:#eef1ff;--sub:#a9b1d6;--painel:#242b4a;--linha:rgba(0,0,0,.35);--neutra:#7b8cff}
+  body.teen #fundo i{opacity:.12;filter:none}
+  body.teen .titulo,body.teen .capa-titulo{font-family:"Nunito",sans-serif;font-weight:900;letter-spacing:-.02em;color:#fff}
+  body.teen .titulo{font-size:64px}
+  body.teen .capa-titulo{text-shadow:0 8px 0 rgba(0,0,0,.35)}
+  body.teen .hud .estrelas,body.teen .confete,body.teen .linha-ins span{display:none!important}
+  body.teen .capa-sub{background:rgba(21,26,45,.72);color:#eef1ff}
+  body.teen .capa-parte{background:rgba(36,43,74,.92);color:#eef1ff}
+  body.teen .capa-parte small{color:#a9b1d6}
+  body.teen .capa-menu{background:rgba(36,43,74,.92);color:#eef1ff}
+  body.teen .insignia{background:#242b4a;border-color:#3cc8b4}
+  /* Caixas que no motor são claras viram translúcidas sobre o fundo escuro */
+  body.teen .capa-preparar{background:rgba(36,43,74,.92);color:#eef1ff}
+  body.teen .aba.sel{background:var(--painel)}
+  body.teen .insignia{background:#242b4a!important}
+  body.teen .chacal{background:rgba(255,138,101,.16);font-size:26px}
+  body.teen .frase-girafa{background:rgba(60,200,180,.16);font-size:24px;flex-shrink:0;margin-top:12px}
+  body.teen .parte button{font-size:19px;padding:8px 12px}
+  body.teen .parte button.certo,body.teen .rodada-botoes button.certo{background:rgba(47,191,113,.22)}
+  body.teen .parte button.errado,body.teen .rodada-botoes button.errado{background:rgba(255,138,122,.16)}
+  body.teen .ferramenta.on{background:rgba(60,200,180,.16)}
+  body.teen .missao-final{background:rgba(255,210,122,.16)}
+</style>
+</head>
+<body>
+<script>
+/* ---------- Cena da capa: cidade à noite com a silhueta da savana (SVG plano) ---------- */
+(function () {
+  let s = 7;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const predio = (x, l, a, cor) => {
+    let janelas = "";
+    for (let y = 900 - a + 26; y < 860; y += 34) for (let jx = x + 14; jx < x + l - 18; jx += 26)
+      if (rnd() < .32) janelas += `<rect x="${jx}" y="${y}" width="12" height="16" rx="2" fill="${rnd() < .5 ? "#ffd27a" : "#ffe9b0"}" opacity=".85"/>`;
+    return `<rect x="${x}" y="${900 - a}" width="${l}" height="${a}" fill="${cor}"/>${janelas}`;
+  };
+  const estrelas = Array.from({ length: 60 }, () => `<circle cx="${rnd() * 1600}" cy="${rnd() * 420}" r="${1 + rnd() * 2}" fill="#fff" opacity="${.3 + rnd() * .5}"/>`).join("");
+  const fundoPredios = [[0, 150, 330], [140, 110, 420], [240, 170, 300], [1180, 120, 380], [1290, 170, 450], [1450, 150, 320]].map(p => predio(p[0], p[1], p[2], "#232a4d")).join("");
+  const frentePredios = [[40, 130, 230], [1320, 140, 260], [1480, 120, 200]].map(p => predio(p[0], p[1], p[2], "#1a2040")).join("");
+  const acacia = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})" fill="#121731">
+    <path d="M-6 0 L-2 -130 L6 -130 L10 0 Z"/><path d="M0 -95 L-55 -170 L-47 -176 L6 -110 Z M4 -118 L52 -182 L60 -176 L10 -112 Z"/>
+    <ellipse cx="-70" cy="-185" rx="95" ry="24"/><ellipse cx="45" cy="-198" rx="120" ry="28"/><ellipse cx="-10" cy="-216" rx="95" ry="24"/></g>`;
+  window.CENA_CAPA = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <rect width="1600" height="900" fill="#1b2142"/><rect y="0" width="1600" height="300" fill="#161b36"/>
+    <rect y="560" width="1600" height="340" fill="#252c55"/>
+    ${estrelas}
+    <circle cx="1240" cy="190" r="90" fill="#ffd27a"/><circle cx="1275" cy="170" r="86" fill="#1b2142"/>
+    ${fundoPredios}
+    ${acacia(560, 900, 1.25)}${acacia(1010, 900, .9)}
+    <path d="M0 860 L1600 860 L1600 900 L0 900 Z" fill="#121731"/>
+    ${frentePredios}
+  </svg>`;
+})();
+
+/* =====================================================================
+   CONTEÚDO DO JOGO (edite aqui os textos, situações e notas)
+   Versão para adolescentes (13 a 17 anos) da Missão Girafa.
+   Mesma base, a Comunicação Não Violenta de Marshall Rosenberg, com
+   linguagem mais madura e temas mais avançados: pseudossentimentos,
+   pedido x exigência, as 4 formas de receber uma crítica, o "Chacal
+   para dentro" (autocrítica) e como dizer não.
+   "nota" é o texto que só a psicóloga vê na janela de notas.
+   ===================================================================== */
+const P_ = window.PERSONAGENS, CH = P_.chacalTeen, GI = P_.girafaTeen;
+window.JOGO = {
+  id: "cnv-modo-girafa-adolescentes",
+  nome: "Modo Girafa",
+  emoji: "🦒",
+  guia: GI,
+  chacal: CH,
+  girafa: GI,
+  classe: "teen",
+  slogan: "Falar o que importa sem a conversa virar guerra",
+  cena: window.CENA_CAPA,
+  textos: {
+    mapaInicio: "O percurso", mapaProx: "Próxima etapa", respInicio: "Respiração 4-2-6",
+    respFim: "Pronto. Agora dá para responder em vez de reagir.", isso: "Exato.", quase: "Não exatamente.",
+    chacalDiria: "No modo Chacal:", montarVazio: "A versão Girafa vai aparecer aqui…",
+    montarFim: "Versão Girafa pronta. Agora leia em voz alta, do seu jeito.", dicaChacal: "Essa ainda é a voz do Chacal. Tenta outra.",
+    fase: "Etapa", missao: "🎯 Desafio da semana:", nuvemVazia: "As respostas aparecem aqui",
+  },
+  descricao: "Versão para <b>adolescentes de 13 a 17 anos</b> da psicoeducação em <b>Comunicação Não Violenta</b>, em duas sessões online de 50 minutos, com linguagem madura e situações do dia a dia deles: celular e privacidade, grupos e prints, ficar e namorar, trabalho em grupo e comentários nas redes. Na <b>Parte 1</b> o paciente observa o próprio padrão em conflitos e aprende os 4 componentes, separando fato de interpretação e sentimento de pseudossentimento. Na <b>Parte 2</b> ele monta frases em situações reais, treina a escuta empática e aprende a dizer não sem atacar.",
+  ilhas: [
+    { nome: "Seu Padrão", emo: "🔍" },
+    { nome: "Chacal × Girafa", emo: "⚖️" },
+    { nome: "Vida Real", emo: "🌉" },
+    { nome: "Escuta e Limites", emo: "👂" },
+  ],
+  partes: [
+  /* =================================================================
+     PARTE 1 · ENTENDER (etapas 1 e 2)
+     ================================================================= */
+  {
+    nome: "Parte 1 · Entender", emo: "⚖️", sub: "Etapas 1 e 2: o seu padrão em conflitos e as duas vozes",
+    fases: [
+      { nome: "Abertura", min: 5, emo: "👋" },
+      { nome: "Seu Padrão", min: 15, emo: "🔍", numero: 1 },
+      { nome: "Chacal × Girafa", min: 22, emo: "⚖️", numero: 2 },
+      { nome: "Fechamento", min: 8, emo: "🏁" },
+    ],
+    telas: [
+      /* ---------- ABERTURA (5 min) ---------- */
+      { fase: 0, tipo: "capa", titulo: "Modo Girafa", sub: "Parte 1 · Entender",
+        nota: "Acolhimento. Pergunte como foi a semana e se teve algum conflito (sem aprofundar ainda)." },
+      { fase: 0, tipo: "fala", titulo: "Sobre esta conversa", texto: "Ninguém aqui vai te ensinar a ser “bonzinho”. A ideia é outra: dizer o que importa para você <b>sem a conversa virar guerra</b>, e também sem engolir tudo calado. Hoje são duas etapas e, na próxima sessão, mais duas.",
+        nota: "Combine: não existe resposta certa sobre o que ele sente, e dá para pular qualquer tela. Evite tom de lição de moral; adolescentes rejeitam quando parece que estão sendo corrigidos." },
+      { fase: 1, tipo: "mapa", agora: 1, nota: "Mostre as 4 etapas: hoje são as duas primeiras." },
+
+      /* ---------- ETAPA 1 · SEU PADRÃO (15 min) ---------- */
+      { fase: 1, tipo: "nuvem", titulo: "🔥 No calor do momento", pergunta: "Quando alguém te tira do sério, o que costuma sair da sua boca, ou dos seus dedos, no chat?",
+        nota: "Digite o que ele disser e aperte Enter (clique numa palavra para apagar). Sem julgamento: o objetivo é ele se observar. Vale incluir mensagens, áudios e “deixar no vácuo”." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "🧭 Seu estilo em conflito", situacao: "Quando um conflito começa, eu geralmente…",
+        retorno: "Não existe estilo certo ou errado. Existe o que funciona e o que sai caro. Vamos olhar isso.",
+        opcoes: [ { texto: "💥 Ataco: subo o tom, xingo ou ironizo" }, { texto: "🤐 Engulo e fico remoendo depois" }, { texto: "🚪 Saio, ignoro, deixo no vácuo" }, { texto: "🗣️ Digo o que penso, mesmo sendo difícil" } ],
+        nota: "Mapeia o padrão: agressivo, passivo, evitativo ou assertivo. Pergunte o que cada estilo custa e o que ele ganha com isso a curto prazo." },
+      { fase: 1, tipo: "escolha", neutra: true, titulo: "📍 Onde pesa mais", situacao: "Em qual relação os conflitos pesam mais hoje?",
+        retorno: "Anotado. Os exemplos da próxima sessão podem partir daí.",
+        opcoes: [ { texto: "👨‍👩‍👧 Família" }, { texto: "🧑‍🤝‍🧑 Amizades e grupos" }, { texto: "💞 Ficante ou namoro" }, { texto: "🏫 Escola e professores" } ],
+        nota: "Use a resposta para escolher em quais situações da Parte 2 vale insistir mais. Peça um exemplo recente." },
+      { fase: 1, tipo: "nuvem", titulo: "💬 Frases que ficaram", pergunta: "Que frase alguém já te disse que ficou na sua cabeça por muito tempo, para o bem ou para o mal?",
+        nota: "Mostra o peso das palavras. Pergunte o que tornava a frase marcante: o conteúdo, o tom, quem disse ou o momento." },
+      { fase: 1, tipo: "termometro", titulo: "🌡️ Temperatura da semana", texto: "De 0 a 10, quanto os <b>conflitos</b> pesaram na sua semana?",
+        legenda: ["😌 Tranquilo", "😐 Alguns atritos", "😣 Pesado"],
+        retornos: { baixo: "Semana tranquila. Ótimo momento para treinar, sem pressão.", medio: "Alguns atritos. Dá para usar isso como material.", alto: "Foi pesado. Vamos com calma e usar o que aconteceu a seu favor." },
+        nota: "Linha de base para comparar nas próximas sessões." },
+      { fase: 1, tipo: "insignia", emo: "🔍", nome: "Etapa 1 concluída", texto: "Perceber o próprio padrão é o passo que quase ninguém dá.",
+        nota: "Ideal estar por volta dos 20 minutos de sessão." },
+
+      /* ---------- ETAPA 2 · CHACAL × GIRAFA (22 min) ---------- */
+      { fase: 2, tipo: "mapa", agora: 2, nota: "Próxima etapa: as duas vozes." },
+      { fase: 2, tipo: "cartoes", titulo: "Duas vozes, a mesma pessoa", cartoes: [
+          { emo: CH, titulo: "Chacal", texto: "Julga, rotula, compara e exige. Às vezes ganha a discussão e perde a relação.", cor: "#ff8a65" },
+          { emo: GI, titulo: "Girafa", texto: "Diz o que viu, o que sente e do que precisa. É firme, mas não ataca. A girafa tem o maior coração entre os animais terrestres.", cor: "#3cc8b4" } ],
+        nota: "As metáforas são de Marshall Rosenberg. Todo mundo tem as duas vozes. O Chacal aparece quando uma necessidade não está sendo atendida, e também fala para dentro, como autocrítica (“sou um idiota”). Isso será retomado na Parte 2." },
+      { fase: 2, tipo: "rodada", titulo: "👂 Quem está falando?", botoes: [CH + " Chacal", GI + " Girafa"], itens: [
+          { texto: "“Você é muito dramática.”", certo: 0, explica: "É um rótulo. Quem é rotulado se defende em vez de ouvir." },
+          { texto: "“Fiquei mal quando vi que vocês combinaram tudo sem mim.”", certo: 1, explica: "Diz o fato e o sentimento, sem acusar." },
+          { texto: "“Típico de você.”", certo: 0, explica: "Generalização com ironia: a conversa acaba aí." },
+          { texto: "“Preciso de um tempo para pensar antes de responder.”", certo: 1, explica: "Um limite dito com clareza também é Girafa." },
+          { texto: "“Seu irmão nunca me deu esse trabalho.”", certo: 0, explica: "Comparação: um dos jeitos mais rápidos de machucar." },
+          { texto: "“Quando você lê e não responde, eu fico ansioso. Pode dar um sinal, mesmo que curto?”", certo: 1, explica: "Fato, sentimento e um pedido concreto." },
+          { texto: "“Faz o que você quiser, tanto faz.”", certo: 0, explica: "Parece neutro, mas é um afastamento passivo-agressivo." },
+        ],
+        nota: "Leia a frase com a entonação. Tecle 1 (Chacal) ou 2 (Girafa) e avance com →. Pergunte: “Qual dessas você mais ouve? Qual você mais fala?”" },
+      { fase: 2, tipo: "cartoes", titulo: "Os 4 componentes", cartoes: [
+          { emo: "🎥", titulo: "1. Observação", texto: "O fato, como uma câmera registraria, sem interpretação.", cor: "#7b8cff" },
+          { emo: "💛", titulo: "2. Sentimento", texto: "O que acontece em você: irritação, ansiedade, decepção, alívio…", cor: "#ffb020" },
+          { emo: "🌱", titulo: "3. Necessidade", texto: "O que é importante para você: respeito, autonomia, confiança, privacidade, pertencimento…", cor: "#3cc8b4" },
+          { emo: "🙏", titulo: "4. Pedido", texto: "Uma ação concreta, possível e negociável. Se um “não” vira punição, era uma exigência.", cor: "#ff8a65" } ],
+        nota: "Revele um componente por vez. Exemplo completo: “Quando você entrou no meu quarto e mexeu no meu celular (O), fiquei irritado e exposto (S), porque privacidade é importante para mim (N). Você pode bater e me perguntar antes? (P)”. Diga que a fórmula é um treino; com prática, ele usa as próprias palavras." },
+      { fase: 2, tipo: "rodada", titulo: "🎥 Fato ou interpretação?", botoes: ["🎥 Fato", "💭 Interpretação"], itens: [
+          { texto: "“Você visualizou e não respondeu.”", certo: 0, explica: "É exatamente o que a tela mostra." },
+          { texto: "“Você me ignorou.”", certo: 1, explica: "“Ignorar” é uma leitura da intenção. A câmera só mostra “visualizou e não respondeu”." },
+          { texto: "“Você chegou 40 minutos depois do combinado.”", certo: 0, explica: "Dá para ver e medir." },
+          { texto: "“Você não está nem aí para mim.”", certo: 1, explica: "É uma conclusão sobre o que o outro sente." },
+          { texto: "“Você postou a foto sem me perguntar.”", certo: 0, explica: "É um fato que dá para verificar." },
+          { texto: "“Você me expôs.”", certo: 1, explica: "Pode ser como você viveu, mas é interpretação. Qual foi o fato?" },
+        ],
+        nota: "Separar observação de avaliação é a parte mais difícil da CNV. Tecle 1 (fato) ou 2 (interpretação)." },
+      { fase: 2, tipo: "rodada", titulo: "💛 Sentimento ou acusação disfarçada?", botoes: ["💛 Sentimento", "👉 Acusação"], itens: [
+          { texto: "“Eu me senti ignorado.”", certo: 1, explica: "“Ignorado” descreve o que o outro fez. Por baixo pode haver tristeza ou solidão." },
+          { texto: "“Eu fiquei inseguro.”", certo: 0, explica: "Fala do que acontece em você." },
+          { texto: "“Me senti manipulado.”", certo: 1, explica: "“Manipulado” acusa. O sentimento pode ser raiva ou desconfiança." },
+          { texto: "“Fiquei decepcionado.”", certo: 0, explica: "É um sentimento de verdade." },
+          { texto: "“Senti que você não liga.”", certo: 1, explica: "“Senti que…” seguido de uma opinião é um pensamento, não um sentimento." },
+          { texto: "“Estou cansado e sobrecarregado.”", certo: 0, explica: "Nomeia o estado com precisão." },
+        ],
+        nota: "Rosenberg chama de pseudossentimentos as palavras que parecem sentimento mas descrevem o que o outro fez (ignorado, traído, manipulado, usado). Tecle 1 (sentimento) ou 2 (acusação)." },
+      { fase: 2, tipo: "ferramentas", chave: "sentimentos", max: 4, titulo: "🎨 Sentimentos da semana", texto: "Quais desses apareceram <b>nesta semana</b>? Escolha até 4.", itens: [
+          { emo: "😠", nome: "Irritação", texto: "" }, { emo: "😰", nome: "Ansiedade", texto: "" }, { emo: "😞", nome: "Decepção", texto: "" }, { emo: "😔", nome: "Solidão", texto: "" },
+          { emo: "😳", nome: "Vergonha", texto: "" }, { emo: "😩", nome: "Cansaço", texto: "" }, { emo: "😌", nome: "Alívio", texto: "" }, { emo: "💪", nome: "Orgulho", texto: "" },
+        ],
+        nota: "Tecle 1 a 8. Para cada sentimento escolhido, pergunte quando apareceu e qual necessidade estava por trás. Isso treina os componentes 2 e 3." },
+      { fase: 2, tipo: "insignia", emo: "⚖️", nome: "Etapa 2 concluída", texto: "Agora você distingue a voz do Chacal da voz da Girafa.",
+        nota: "Ideal estar por volta dos 42 minutos de sessão." },
+
+      /* ---------- FECHAMENTO (8 min) ---------- */
+      { fase: 3, tipo: "respiracao", titulo: "⏸️ Pausa antes de responder", objeto: "🌬️", rodadas: 3,
+        etapas: [["Inspire pelo nariz em 4…", 4, 1.7], ["Segure em 2…", 2, 1.7], ["Solte devagar em 6…", 6, .8]],
+        nota: "Explique: a expiração longa ativa o “freio” do corpo. O Chacal responde em um segundo; a Girafa precisa de alguns. Pressione → para começar." },
+      { fase: 3, tipo: "ferramentas", chave: "missao", max: 1, titulo: "🎯 Desafio da semana", texto: "Escolha <b>um</b> para testar até a próxima sessão:", itens: [
+          { emo: "🔍", nome: "Notar quando o Chacal aparece, inclusive no chat, e o que estava por trás", texto: "" },
+          { emo: "🎥", nome: "Trocar um “você é…” por um fato", texto: "" },
+          { emo: "🏷️", nome: "Nomear um sentimento por dia, com precisão", texto: "" },
+          { emo: "⏸️", nome: "Fazer a pausa 4-2-6 antes de responder uma mensagem que irritou", texto: "" },
+        ],
+        nota: "As situações que ele anotar podem virar o exercício livre da Parte 2." },
+      { fase: 3, tipo: "final", titulo: "Parte 1 concluída", texto: "já sabe separar a voz do Chacal da voz da Girafa, inclusive dentro da própria cabeça.", ferramentas: "sentimentos", missao: "missao",
+        nota: "Feche lembrando o desafio. A sessão foi salva sozinha. Em ⚙️ Preparar sessão dá para copiar ou baixar o resumo." },
+    ],
+  },
+
+  /* =================================================================
+     PARTE 2 · PRATICAR (etapas 3 e 4)
+     ================================================================= */
+  {
+    nome: "Parte 2 · Praticar", emo: "🌉", sub: "Etapas 3 e 4: situações reais, escuta e como dizer não",
+    fases: [
+      { nome: "Retomada", min: 7, emo: "🔁" },
+      { nome: "Vida Real", min: 25, emo: "🌉", numero: 3 },
+      { nome: "Escuta e Limites", min: 13, emo: "👂", numero: 4 },
+      { nome: "Fechamento", min: 5, emo: "🏁" },
+    ],
+    telas: [
+      /* ---------- RETOMADA (7 min) ---------- */
+      { fase: 0, tipo: "capa", titulo: "Modo Girafa", sub: "Parte 2 · Praticar",
+        nota: "Acolhimento. Pergunte como foi a semana." },
+      { fase: 0, tipo: "fala", titulo: "De volta", texto: "Na última sessão você aprendeu a reconhecer as duas vozes. Hoje é prática: situações reais, frases reais e como dizer <b>não</b> sem virar o vilão da história.",
+        nota: "Retomada rápida da Parte 1." },
+      { fase: 0, tipo: "escolha", neutra: true, titulo: "🎯 E o desafio da semana?", situacao: "Como foi o desafio que você levou?",
+        retorno: "Valeu por contar. Tentar já conta, e o que travou é material para hoje.",
+        opcoes: [ { texto: "🔥 Fiz várias vezes" }, { texto: "👍 Fiz uma ou duas vezes" }, { texto: "🙈 Esqueci" }, { texto: "😓 Tentei, mas foi difícil" } ],
+        nota: "Se ele anotou situações, use uma delas no exercício livre da Etapa 3." },
+      { fase: 0, tipo: "rodada", titulo: "🔁 Revisão rápida", botoes: [CH + " Chacal", GI + " Girafa"], itens: [
+          { texto: "“Você nunca me escuta.”", certo: 0, explica: "“Nunca” é generalização do Chacal." },
+          { texto: "“Fiquei frustrado porque queria ser ouvido.”", certo: 1, explica: "Sentimento e necessidade." },
+          { texto: "“Você é muito folgado.”", certo: 0, explica: "Rótulo." },
+          { texto: "“Você pode me deixar terminar antes de responder?”", certo: 1, explica: "Um pedido claro e possível." },
+        ],
+        nota: "Tecle 1 (Chacal) ou 2 (Girafa). Relembre os 4 componentes se precisar." },
+
+      /* ---------- ETAPA 3 · VIDA REAL (25 min) ---------- */
+      { fase: 1, tipo: "mapa", agora: 3, nota: "Etapa 3, a mais longa (25 min)." },
+      { fase: 1, tipo: "fala", titulo: "Como funciona", texto: "Cada situação vem com a resposta do Chacal. Você monta a versão Girafa, um componente por vez. Não é sobre ser educado: é sobre <b>ser ouvido</b>.",
+        nota: "Ele escolhe uma opção em cada coluna, na ordem. Tecle 1 a 3. Se escolher uma fala de Chacal, aparece uma dica e ele tenta de novo. Escolha as situações mais ligadas à relação que ele marcou na Parte 1 e pule as outras se faltar tempo." },
+      { fase: 1, tipo: "montar", titulo: "📱 Situação 1 · Privacidade", emo: "📱", situacao: "Seu pai pegou seu celular e leu suas mensagens enquanto você estava no banho.", chacal: "Você não tem direito nenhum! Me deixa em paz!",
+        partes: [
+          { rotulo: "🎥 Observação", opcoes: [ { texto: "Quando você invadiu a minha vida,", ok: false, dica: "“Invadiu a minha vida” é interpretação. O que aconteceu, exatamente?" }, { texto: "Quando você pegou meu celular e leu minhas mensagens,", ok: true }, { texto: "Como você sempre faz,", ok: false, dica: "“Sempre” generaliza e deixa o outro na defensiva." } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "eu me senti violado", ok: false, dica: "“Violado” descreve o que ele fez. O que aconteceu em você?" }, { texto: "fiquei com raiva e exposto", ok: true }, { texto: "você foi ridículo", ok: false, dica: "Isso é um julgamento sobre ele." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque preciso de privacidade e de confiança.", ok: true }, { texto: "porque você é controlador.", ok: false, dica: "Rótulo de novo. O que é importante para você?" }, { texto: "porque ninguém me respeita aqui.", ok: false, dica: "“Ninguém” é exagero. Qual é a sua necessidade?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Se você estiver preocupado com algo, pode falar comigo direto antes?", ok: true }, { texto: "Nunca mais toca no meu celular.", ok: false, dica: "Isso é uma exigência. Que pedido daria para negociar?" }, { texto: "Me deixa em paz.", ok: false, dica: "Não diz o que você quer que ele faça." } ] },
+        ],
+        nota: "Pais também têm necessidades (segurança, cuidado). Pergunte o que pode estar por trás da atitude do pai e que acordo seria possível. Atenção: em algumas famílias o monitoramento é combinado e tem motivo; explore sem tomar partido." },
+      { fase: 1, tipo: "montar", titulo: "💬 Situação 2 · O print", emo: "💬", situacao: "Um amigo printou uma conversa privada sua e mandou no grupo.", chacal: "Você é um falso. Morreu pra mim.",
+        partes: [
+          { rotulo: "🎥 Observação", opcoes: [ { texto: "Quando você me traiu,", ok: false, dica: "“Traiu” é interpretação. O que ele fez, de fato?" }, { texto: "Quando você mandou o print da nossa conversa no grupo,", ok: true }, { texto: "Depois do que você fez comigo,", ok: false, dica: "Vago demais. A câmera registraria o quê?" } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "senti que você não presta", ok: false, dica: "“Senti que” seguido de um julgamento não é sentimento." }, { texto: "você me fez passar vergonha", ok: false, dica: "Coloca o seu sentimento como culpa dele. Como VOCÊ ficou?" }, { texto: "fiquei envergonhado e muito decepcionado", ok: true } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque você é falso.", ok: false, dica: "É ataque. O que é importante para você numa amizade?" }, { texto: "porque preciso confiar que o que eu falo em particular fica entre a gente.", ok: true }, { texto: "porque todo mundo é igual.", ok: false, dica: "Generalizar não ajuda. Qual é a sua necessidade?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Apaga agora ou eu te exponho também.", ok: false, dica: "Isso é ameaça. Que pedido abriria uma conversa?" }, { texto: "Você pode apagar a mensagem e conversar comigo sobre o porquê?", ok: true }, { texto: "Esquece que eu existo.", ok: false, dica: "Encerra tudo sem dizer o que você precisa." } ] },
+        ],
+        nota: "A CNV não obriga a manter a amizade. Ele pode concluir que precisa de distância, e isso também pode ser dito no modo Girafa." },
+      { fase: 1, tipo: "montar", titulo: "💞 Situação 3 · Ciúme", emo: "💞", situacao: "A pessoa com quem você está ficando curtiu várias fotos de outra pessoa, e você ficou com ciúme.", chacal: "Então vai ficar com essa pessoa.",
+        partes: [
+          { rotulo: "🎥 Observação", opcoes: [ { texto: "Quando você ficou dando em cima dos outros,", ok: false, dica: "“Dando em cima” é interpretação. O que você viu?" }, { texto: "Quando você mostrou quem é de verdade,", ok: false, dica: "Isso é um julgamento sobre a pessoa." }, { texto: "Quando vi que você curtiu várias fotos de outra pessoa,", ok: true } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "fiquei inseguro(a) e com ciúme", ok: true }, { texto: "você me fez de trouxa", ok: false, dica: "Isso acusa. O que acontece em você?" }, { texto: "me senti trocado(a)", ok: false, dica: "“Trocado” é interpretação sobre o que a pessoa fez." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque você não presta.", ok: false, dica: "Rótulo. O que é importante para você numa relação?" }, { texto: "porque preciso de segurança e de entender o que a gente tem.", ok: true }, { texto: "porque você tem que ser só meu (minha).", ok: false, dica: "Isso é posse, não necessidade. Qual valor está por trás?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Me passa sua senha para eu ver.", ok: false, dica: "Controle não gera segurança e não é um pedido saudável." }, { texto: "Podemos conversar sobre o que a gente quer dessa relação?", ok: true }, { texto: "Para de seguir todo mundo.", ok: false, dica: "É uma exigência. Que pedido seria possível?" } ] },
+        ],
+        nota: "Bom momento para conversar sobre ciúme x controle e o que é uma relação saudável. Fique atenta a sinais de relação abusiva (controle de celular, isolamento, ameaças), de ambos os lados." },
+      { fase: 1, tipo: "montar", titulo: "🏫 Situação 4 · Trabalho em grupo", emo: "🏫", situacao: "No trabalho em grupo, um colega não fez a parte dele e a apresentação é amanhã.", chacal: "Você é um encosto. Vou tirar seu nome do trabalho.",
+        partes: [
+          { rotulo: "🎥 Observação", opcoes: [ { texto: "Quando você encostou no grupo,", ok: false, dica: "“Encostou” é julgamento. O que dá para verificar?" }, { texto: "Vi que a sua parte ainda não está no arquivo e a apresentação é amanhã,", ok: true }, { texto: "Como sempre, você não fez nada,", ok: false, dica: "“Como sempre” e “nada” são exageros." } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "e você é um folgado", ok: false, dica: "Rótulo. O que você está sentindo?" }, { texto: "e me senti usado", ok: false, dica: "“Usado” é pseudossentimento. O que acontece em você?" }, { texto: "e eu estou preocupado e bem irritado", ok: true } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque preciso que a gente divida o trabalho de forma justa.", ok: true }, { texto: "porque ninguém nesse grupo presta.", ok: false, dica: "Generalização. Qual é a sua necessidade?" }, { texto: "porque eu sou o único que trabalha.", ok: false, dica: "Exagero. O que é importante para você aqui?" } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Faz, ou eu conto para o professor.", ok: false, dica: "É ameaça. Como fazer um pedido concreto?" }, { texto: "Se vira.", ok: false, dica: "Não diz o que você precisa que ele faça." }, { texto: "Você consegue mandar sua parte até as 20h? Se não der, me fala agora para a gente reorganizar.", ok: true } ] },
+        ],
+        nota: "Um bom pedido é concreto e tem prazo. Discuta: se o colega disser não ou sumir, avisar o professor é um limite legítimo, não é Chacal." },
+      { fase: 1, tipo: "montar", titulo: "📲 Situação 5 · Comentário", emo: "📲", situacao: "Alguém comentou uma piada sobre a sua aparência numa foto sua.", chacal: "Ninguém te perguntou nada, seu ridículo.",
+        partes: [
+          { rotulo: "🎥 Observação", opcoes: [ { texto: "Quando você comentou aquela piada sobre a minha aparência na minha foto,", ok: true }, { texto: "Quando você foi um babaca,", ok: false, dica: "É um rótulo. O que está escrito no comentário?" }, { texto: "Quando você tentou me destruir,", ok: false, dica: "Interpretação da intenção. Qual foi o fato?" } ] },
+          { rotulo: "💛 Sentimento", opcoes: [ { texto: "você me humilhou de propósito", ok: false, dica: "Supõe a intenção dele. O que você sentiu?" }, { texto: "fiquei constrangido(a) e com raiva", ok: true }, { texto: "senti que você me odeia", ok: false, dica: "“Senti que” seguido de uma suposição é pensamento." } ] },
+          { rotulo: "🌱 Necessidade", opcoes: [ { texto: "porque você é recalcado(a).", ok: false, dica: "Ataque. O que é importante para você?" }, { texto: "porque agora todo mundo vai rir de mim.", ok: false, dica: "É uma previsão catastrófica. Qual é a necessidade?" }, { texto: "porque preciso ser respeitado(a), inclusive na internet.", ok: true } ] },
+          { rotulo: "🙏 Pedido", opcoes: [ { texto: "Você pode apagar o comentário?", ok: true }, { texto: "Apaga ou vai se arrepender.", ok: false, dica: "Ameaça. Como pedir de forma direta?" }, { texto: "Some do meu perfil.", ok: false, dica: "Dá para entender, mas não diz o que você quer." } ] },
+        ],
+        nota: "Diferencie zoeira de bullying. Se o comentário se repete, bloquear, denunciar e pedir ajuda a um adulto são limites legítimos, não são Chacal. Pergunte se isso já aconteceu com ele." },
+      { fase: 1, tipo: "livre", titulo: "✍️ Uma situação sua", texto: "Pense num conflito real, recente ou que ainda está pendente. Vamos montar a sua versão:",
+        campos: [
+          { rotulo: "🎥 Observação: o que a câmera registraria?", exemplo: "Quando você…" },
+          { rotulo: "💛 Sentimento: o que eu senti?", exemplo: "eu fiquei…" },
+          { rotulo: "🌱 Necessidade: o que é importante para mim?", exemplo: "porque eu preciso de…" },
+          { rotulo: "🙏 Pedido: o que eu peço, de forma concreta?", exemplo: "Você pode…?" },
+        ],
+        nota: "Use uma situação do desafio ou da Parte 1. Digite o que ele disser em cada campo (Enter passa para o próximo). Ajude a trocar interpretações por fatos e exigências por pedidos. Se ele não quiser expor algo pessoal, pule esta tela." },
+      { fase: 1, tipo: "fala", guia: CH + GI, titulo: "🎭 Ensaio", texto: "Eu faço o papel da outra pessoa e você usa a sua frase. Depois a gente troca. Pode soar estranho no começo, e tudo bem: com prática, fica com o seu jeito de falar.",
+        nota: "Role-play com a frase montada. Diga que ele não precisa usar a fórmula ao pé da letra; gíria e o jeito dele de falar são bem-vindos. Depois troque os papéis e pergunte como foi ouvir uma fala de Girafa." },
+      { fase: 1, tipo: "insignia", emo: "🌉", nome: "Etapa 3 concluída", texto: "Você transformou ataques em conversas possíveis.",
+        nota: "Ideal estar por volta dos 32 minutos de sessão." },
+
+      /* ---------- ETAPA 4 · ESCUTA E LIMITES (13 min) ---------- */
+      { fase: 2, tipo: "mapa", agora: 4, nota: "Última etapa: escuta e limites." },
+      { fase: 2, tipo: "cartoes", titulo: "4 jeitos de receber uma crítica", texto: "Alguém te diz algo difícil. Você pode…", cartoes: [
+          { emo: CH, titulo: "Culpar o outro", texto: "“Ele é um idiota.” O Chacal falando para fora.", cor: "#ff8a65" },
+          { emo: "😞", titulo: "Culpar a si mesmo", texto: "“Eu sou um lixo mesmo.” O Chacal falando para dentro.", cor: "#e85d9a" },
+          { emo: "💛", titulo: "Ouvir a si mesmo", texto: "“Estou magoado porque preciso de reconhecimento.”", cor: "#ffb020" },
+          { emo: GI, titulo: "Ouvir o outro", texto: "“Será que ele está estressado e precisa de ajuda?”", cor: "#3cc8b4" } ],
+        nota: "São as 4 opções de Rosenberg. Pergunte qual ele costuma usar. O Chacal para dentro (autocrítica) é muito comum na adolescência e se liga a ansiedade e autoestima. Vale explorar se aparecer." },
+      { fase: 2, tipo: "escolha", titulo: "👂 Ouvir o que está por trás 1", situacao: "Sua mãe chega do trabalho e diz: <b>“Você só fica nesse celular, não ajuda em nada nesta casa!”</b> O que pode estar por trás?",
+        opcoes: [
+          { texto: "Ela está implicando comigo, como sempre.", boa: false, retorno: "Essa é a escuta do Chacal. O que ela pode estar sentindo?" },
+          { texto: "Ela está exausta e precisa de ajuda e de conexão comigo.", boa: true, retorno: "Isso. Por trás da fala dura há cansaço e uma necessidade de apoio." },
+          { texto: "Ela acha que eu sou um inútil.", boa: false, retorno: "Esse é o Chacal falando para dentro. Tenta ouvir o que ela sente." } ],
+        nota: "Escuta empática mesmo quando o outro fala como Chacal. Pergunte como ele poderia responder. Ex.: “Você está cansada? O que eu posso fazer agora?”" },
+      { fase: 2, tipo: "escolha", titulo: "👂 Ouvir o que está por trás 2", situacao: "Seu amigo diz: <b>“Você mudou depois que começou a andar com aquela galera.”</b> O que pode estar por trás?",
+        opcoes: [
+          { texto: "Ele está com inveja.", boa: false, retorno: "Pode até ser, mas é um julgamento. O que ele pode estar sentindo?" },
+          { texto: "Ele quer controlar as minhas amizades.", boa: false, retorno: "Essa é a escuta do Chacal. Que necessidade pode estar por trás?" },
+          { texto: "Ele pode estar se sentindo deixado de lado e sente falta de estar junto.", boa: true, retorno: "Exato. Uma resposta possível: “Você está sentindo falta da gente junto? Bora marcar alguma coisa.”" } ],
+        nota: "Ouvir a necessidade do outro não significa concordar nem mudar de amizades. Significa entender antes de responder." },
+      { fase: 2, tipo: "cartoes", titulo: "Dizer não sem virar Chacal", cartoes: [
+          { emo: "🛑", titulo: "Todo não tem um sim", texto: "Quando digo não a algo, digo sim a uma necessidade minha.", cor: "#7b8cff" },
+          { emo: "🎯", titulo: "Diga o sim", texto: "“Não vou à festa porque preciso descansar para a prova.”", cor: "#ffb020" },
+          { emo: "🤝", titulo: "Ofereça outra saída", texto: "“Hoje não dá. Sábado eu topo.”", cor: "#3cc8b4" },
+          { emo: "🚫", titulo: "Limite é limite", texto: "Se a pessoa insiste, repetir o não com calma, ou sair, não é grosseria.", cor: "#ff8a65" } ],
+        nota: "A CNV não é ser passivo. Em situações de risco (pressão para usar substâncias, envio de fotos íntimas, violência), proteger-se vem antes de dialogar. Vale nomear isso claramente." },
+      { fase: 2, tipo: "ferramentas", chave: "ferramentas", max: 3, titulo: "🧰 Seu kit", texto: "Escolha até <b>3 ferramentas</b> para usar nesta semana:", itens: [
+          { emo: "⏸️", nome: "Esfriar antes de responder", texto: "Pausa 4-2-6 e nada de mandar mensagem no calor do momento" },
+          { emo: "🎥", nome: "Fato antes da opinião", texto: "Descrever o que aconteceu, sem rótulos" },
+          { emo: "🏷️", nome: "Nomear com precisão", texto: "“Estou decepcionado”, e não “me senti ignorado”" },
+          { emo: "🙏", nome: "Pedido concreto", texto: "O quê, quando e como" },
+          { emo: "👂", nome: "Ouvir o que está por trás", texto: "Qual sentimento e qual necessidade o outro tem?" },
+          { emo: "🛑", nome: "Não com respeito", texto: "Dizer o sim que existe por trás do não" },
+        ],
+        nota: "Tecle 1 a 6 para marcar as escolhas dele (máximo 3). Elas aparecem no resumo final." },
+      { fase: 2, tipo: "insignia", emo: "👂", nome: "Etapa 4 concluída", texto: "Escutar sem se atacar e dizer não sem atacar. Isso é raro.",
+        nota: "Ideal estar por volta dos 45 minutos de sessão." },
+
+      /* ---------- FECHAMENTO (5 min) ---------- */
+      { fase: 3, tipo: "ferramentas", chave: "missao", max: 1, titulo: "🎯 Desafio da semana", texto: "Escolha <b>um</b> para testar até a próxima sessão:", itens: [
+          { emo: "🗣️", nome: "Usar uma frase no modo Girafa numa conversa real", texto: "" },
+          { emo: "✍️", nome: "Escrever a versão Girafa antes de mandar uma mensagem difícil", texto: "" },
+          { emo: "👂", nome: "Ouvir alguém tentando achar a necessidade por trás", texto: "" },
+          { emo: "🛑", nome: "Dizer um não junto com o sim que está por trás dele", texto: "" },
+        ],
+        nota: "Combine com quem e quando ele vai testar. O desafio aparece no resumo." },
+      { fase: 3, tipo: "final", titulo: "Parte 2 concluída", texto: "praticou falar o que importa com firmeza, ouvir o que está por trás e dizer não sem atacar.", ferramentas: "ferramentas", missao: "missao",
+        nota: "Feche reforçando o que ele fez bem. A sessão foi salva sozinha. Em ⚙️ Preparar sessão dá para copiar ou baixar o resumo." },
+    ],
+  },
+  ],
+};
+</script>
+<script src="motor-sessao.js"></script>
+</body>
+</html>
